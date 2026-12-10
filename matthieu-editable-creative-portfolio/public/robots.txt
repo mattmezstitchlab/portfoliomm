@@ -1,14 +1,26 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /connexion
+Disallow: /mot-de-passe
 
 User-agent: Bingbot
 Allow: /
+Disallow: /connexion
+Disallow: /mot-de-passe
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /connexion
+Disallow: /mot-de-passe
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /connexion
+Disallow: /mot-de-passe
 
 User-agent: *
 Allow: /
+Disallow: /connexion
+Disallow: /mot-de-passe
+
+Sitemap: https://portfolio.lemondeaime.com/sitemap.xml

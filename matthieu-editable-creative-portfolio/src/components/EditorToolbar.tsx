@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Download, Eraser, Loader2, Upload, X } from "lucide-react";
-import { useEditor } from "@/components/editor/editor-context";
+import {
+  Check,
+  Download,
+  Eraser,
+  Eye,
+  Loader2,
+  Pencil,
+  Redo2,
+  Undo2,
+  Upload,
+  X,
+} from "lucide-react";
+import { useEditor } from "@/components/editor/editor-context-store";
 import { downloadJson, readJsonFile } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -12,23 +23,32 @@ import { cn } from "@/lib/utils";
 export function EditorToolbar() {
   const {
     edit,
+    editing,
+    preview,
     dirty,
     saving,
     save,
     cancelEditing,
+    togglePreview,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
     status,
     error,
     content,
     importContent,
+    reportError,
     clearStatus,
     mode,
+    cloudError,
   } = useEditor();
   const [help, setHelp] = useState(true);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!edit) setHelp(true);
-  }, [edit]);
+    if (!editing) setHelp(true);
+  }, [editing]);
 
   useEffect(() => {
     if (!status && !error) return;
@@ -36,7 +56,7 @@ export function EditorToolbar() {
     return () => clearTimeout(t);
   }, [status, error, clearStatus]);
 
-  if (!edit) return null;
+  if (!editing) return null;
 
   return (
     <>
@@ -61,7 +81,7 @@ export function EditorToolbar() {
         }}
       />
 
-      {help && (
+      {help && edit && (
         <div className="fixed inset-x-0 top-0 z-40 mx-auto flex max-w-3xl items-start gap-3 border border-border bg-background/95 p-3 text-xs text-muted-foreground shadow-sm backdrop-blur">
           <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
           <p className="flex-1">
@@ -69,12 +89,21 @@ export function EditorToolbar() {
               Mode édition.
             </strong>{" "}
             Cliquez sur les textes pour les corriger, sur « Téléverser » pour
-            remplacer une image, sur un projet pour en changer le détail.
-            Ajoutez ou supprimez des projets, puis cliquez sur{" "}
+            remplacer une image, sur un projet pour en changer le détail. Dans
+            un projet, ajoutez un aperçu web, choisissez son format et glissez
+            pour recadrer. Ajoutez ou supprimez des projets, puis cliquez sur{" "}
             <strong className="font-medium text-foreground">Enregistrer</strong>
-            .
-            {mode === "local" &&
-              " Les modifications sont enregistrées dans ce navigateur."}
+            . Utilisez « Aperçu » pour vérifier le brouillon, « Annuler » pour
+            abandonner ou les flèches pour revenir sur les dernières actions.
+            {cloudError ? (
+              <strong className="mt-1 block font-medium text-amber-800">
+                Le stockage partagé est indisponible : cette session ne
+                modifiera que ce navigateur, pas le site public.
+              </strong>
+            ) : (
+              mode === "local" &&
+              " Les modifications sont enregistrées dans ce navigateur."
+            )}
           </p>
           <button
             type="button"
@@ -89,6 +118,42 @@ export function EditorToolbar() {
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4">
         <div className="pointer-events-auto flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-2 rounded-full border border-border bg-background/95 px-2 py-2 text-xs shadow-lg backdrop-blur">
+          <button
+            type="button"
+            onClick={togglePreview}
+            aria-pressed={preview}
+            title={
+              preview ? "Reprendre l’édition" : "Prévisualiser le brouillon"
+            }
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            {preview ? (
+              <Pencil className="h-3.5 w-3.5" />
+            ) : (
+              <Eye className="h-3.5 w-3.5" />
+            )}
+            <span>{preview ? "Éditer" : "Aperçu"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={undo}
+            disabled={!canUndo}
+            aria-label="Annuler la dernière action"
+            title="Annuler la dernière action"
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-muted disabled:opacity-30"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={redo}
+            disabled={!canRedo}
+            aria-label="Rétablir la dernière action"
+            title="Rétablir la dernière action"
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-muted disabled:opacity-30"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </button>
           <span className="hidden items-center gap-1.5 pl-2 text-muted-foreground sm:flex">
             {dirty ? (
               <>
@@ -155,6 +220,8 @@ export function EditorToolbar() {
       {(status || error) && (
         <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4">
           <p
+            role={error ? "alert" : "status"}
+            aria-live={error ? "assertive" : "polite"}
             className={cn(
               "rounded-full px-4 py-2 text-xs shadow-md",
               error

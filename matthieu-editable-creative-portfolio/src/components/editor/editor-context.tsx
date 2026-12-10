@@ -1,73 +1,67 @@
 import {
   createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import { EditorContext } from "@/components/editor/editor-context-store";
+import type { EditorContextValue } from "@/components/editor/editor-context-store";
 import {
   DEFAULT,
+  emptyProjectVideo,
+  emptyWebsiteFrame,
   emptyWork,
+  mergeContent,
   portfolioKey,
   usePortfolio,
   useSave,
+  uniqueSlug,
   type Data,
   type LinkItem,
   type StorageMode,
+  type ProjectVideo,
+  type WebsiteFrame,
   type Work,
 } from "@/lib/portfolio";
-import { useQueryClient } from "@tanstack/react-query";
 
-type EditorContextValue = {
-  mode: StorageMode;
-  cloudError: string | null;
-  content: Data;
-  edit: boolean;
-  dirty: boolean;
-  saving: boolean;
-  status: string;
-  error: string;
-  set: <K extends keyof Data>(key: K, value: Data[K]) => void;
-  setWork: (index: number, patch: Partial<Work>) => void;
-  addWork: () => void;
-  removeWork: (index: number) => void;
-  moveWork: (index: number, direction: -1 | 1) => void;
-  setLink: (index: number, patch: Partial<LinkItem>) => void;
-  addLink: () => void;
-  removeLink: (index: number) => void;
-  startEditing: () => void;
-  cancelEditing: () => void;
-  save: () => Promise<void>;
-  importContent: (raw: unknown) => void;
-  reportError: (message: string) => void;
-  clearStatus: () => void;
+type DraftHistory = {
+  draft: Data | null;
+  past: Data[];
+  future: Data[];
 };
 
-const EditorContext = createContext<EditorContextValue | null>(null);
+const MAX_HISTORY = 50;
+const EMPTY_HISTORY: DraftHistory = { draft: null, past: [], future: [] };
 
 export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
   const q = usePortfolio();
   const saveContent = useSave();
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<Data | null>(null);
-  const [edit, setEdit] = useState(false);
+  const router = useRouter();
+  const [history, setHistory] = useState<DraftHistory>(EMPTY_HISTORY);
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const savedDraft = useRef<Data | null>(null);
 
   const stored = q.data?.content ?? DEFAULT;
+  const draft = history.draft;
   const content = draft ?? stored;
+  const edit = editing && !preview;
 
   const dirty = useMemo(() => {
-    if (!edit || !draft) return false;
+    if (!editing || !draft) return false;
     return (
       JSON.stringify(draft) !== JSON.stringify(savedDraft.current ?? stored)
     );
-  }, [edit, draft, stored]);
+  }, [editing, draft, stored]);
 
   const startEditing = useCallback(() => {
     setError("");
@@ -80,16 +74,57 @@ export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
       q.data?.content ??
       DEFAULT;
     savedDraft.current = base;
-    setDraft(base);
-    setEdit(true);
+    setHistory({ draft: base, past: [], future: [] });
+    setEditing(true);
+    setPreview(false);
   }, [qc, q.data]);
 
   const cancelEditing = useCallback(() => {
-    setDraft(null);
-    setEdit(false);
+    setHistory(EMPTY_HISTORY);
+    setEditing(false);
+    setPreview(false);
     setError("");
     setStatus("");
   }, []);
+
+  const updateDraft = useCallback((fn: (value: Data) => Data) => {
+    setHistory((current) => {
+      if (!current.draft) return current;
+      const next = fn(current.draft);
+      if (next === current.draft) return current;
+      return {
+        draft: next,
+        past: [...current.past, current.draft].slice(-MAX_HISTORY),
+        future: [],
+      };
+    });
+  }, []);
+
+  const undo = useCallback(() => {
+    setHistory((current) => {
+      if (!editing || !current.draft || current.past.length === 0)
+        return current;
+      const previous = current.past[current.past.length - 1]!;
+      return {
+        draft: previous,
+        past: current.past.slice(0, -1),
+        future: [current.draft, ...current.future].slice(0, MAX_HISTORY),
+      };
+    });
+  }, [editing]);
+
+  const redo = useCallback(() => {
+    setHistory((current) => {
+      if (!editing || !current.draft || current.future.length === 0)
+        return current;
+      const next = current.future[0]!;
+      return {
+        draft: next,
+        past: [...current.past, current.draft].slice(-MAX_HISTORY),
+        future: current.future.slice(1),
+      };
+    });
+  }, [editing]);
 
   const save = useCallback(async () => {
     if (!draft) return;
@@ -97,92 +132,191 @@ export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
     setError("");
     setStatus("");
     try {
-      await saveContent(draft);
+      const result = await saveContent(draft);
+      await router.invalidate();
       savedDraft.current = draft;
-      setDraft(draft);
-      setEdit(false);
-      setStatus("Modifications enregistrées");
-    } catch (e) {
+      setHistory({ draft, past: [], future: [] });
+      setEditing(false);
+      setPreview(false);
+      setStatus(
+        result.warning ??
+          (result.mode === "cloud"
+            ? "Modifications partagées enregistrées"
+            : "Modifications enregistrées dans ce navigateur"),
+      );
+    } catch (cause) {
       setError(
-        e instanceof Error && /quota|exceeded/i.test(e.message)
+        cause instanceof Error && /quota|exceeded|pleine/i.test(cause.message)
           ? "Mémoire du navigateur pleine : utilisez des images plus légères."
-          : e instanceof Error
-            ? e.message
+          : cause instanceof Error
+            ? cause.message
             : "Échec de l'enregistrement",
       );
     } finally {
       setSaving(false);
     }
-  }, [draft, saveContent]);
+  }, [draft, router, saveContent]);
 
   // Parcourir le site en mode édition ne doit pas perdre le travail en cours.
   useEffect(() => {
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!edit || !dirty) return;
-      e.preventDefault();
-      e.returnValue = "";
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!editing || !dirty) return;
+      event.preventDefault();
+      event.returnValue = "";
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [edit, dirty]);
-
-  const update = useCallback((fn: (d: Data) => Data) => {
-    setDraft((d) => (d ? fn(d) : d));
-  }, []);
+  }, [editing, dirty]);
 
   const value = useMemo<EditorContextValue>(() => {
-    const withDraft = (fn: (d: Data) => Data) => {
-      if (edit) update(fn);
-      else setDraft(fn(content));
+    const withDraft = (fn: (value: Data) => Data) => {
+      if (editing) updateDraft(fn);
     };
     return {
       mode: q.data?.mode ?? "local",
       cloudError: q.data?.cloudError ?? null,
       content,
       edit,
+      editing,
+      preview,
       dirty,
       saving,
       status,
       error,
-      set: (key, v) => withDraft((d) => ({ ...d, [key]: v })),
+      canUndo: editing && history.past.length > 0,
+      canRedo: editing && history.future.length > 0,
+      set: (key, nextValue) =>
+        withDraft((value) => ({ ...value, [key]: nextValue })),
       setWork: (index, patch) =>
-        withDraft((d) => ({
-          ...d,
-          works: d.works.map((x, j) => (j === index ? { ...x, ...patch } : x)),
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, workIndex) =>
+            workIndex === index ? { ...work, ...patch } : work,
+          ),
+        })),
+      addFrame: (workIndex) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? { ...work, frames: [...work.frames, emptyWebsiteFrame()] }
+              : work,
+          ),
+        })),
+      setFrame: (workIndex, frameIndex, patch) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? {
+                  ...work,
+                  frames: work.frames.map((frame, frameNumber) =>
+                    frameNumber === frameIndex ? { ...frame, ...patch } : frame,
+                  ),
+                }
+              : work,
+          ),
+        })),
+      removeFrame: (workIndex, frameIndex) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? {
+                  ...work,
+                  frames: work.frames.filter(
+                    (_frame, frameNumber) => frameNumber !== frameIndex,
+                  ),
+                }
+              : work,
+          ),
+        })),
+      addVideo: (workIndex) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? { ...work, videos: [...work.videos, emptyProjectVideo()] }
+              : work,
+          ),
+        })),
+      setVideo: (workIndex, videoIndex, patch) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? {
+                  ...work,
+                  videos: work.videos.map((video, videoNumber) =>
+                    videoNumber === videoIndex ? { ...video, ...patch } : video,
+                  ),
+                }
+              : work,
+          ),
+        })),
+      removeVideo: (workIndex, videoIndex) =>
+        withDraft((value) => ({
+          ...value,
+          works: value.works.map((work, index) =>
+            index === workIndex
+              ? {
+                  ...work,
+                  videos: work.videos.filter(
+                    (_video, videoNumber) => videoNumber !== videoIndex,
+                  ),
+                }
+              : work,
+          ),
         })),
       addWork: () =>
-        withDraft((d) => ({ ...d, works: [...d.works, emptyWork()] })),
+        withDraft((value) => {
+          const work = emptyWork();
+          const slug = uniqueSlug(
+            work.title,
+            value.works.map((existing) => existing.slug),
+          );
+          return { ...value, works: [...value.works, { ...work, slug }] };
+        }),
       removeWork: (index) =>
-        withDraft((d) => ({
-          ...d,
-          works: d.works.filter((_, j) => j !== index),
+        withDraft((value) => ({
+          ...value,
+          works: value.works.filter((_, workIndex) => workIndex !== index),
         })),
       moveWork: (index, direction) =>
-        withDraft((d) => {
+        withDraft((value) => {
           const target = index + direction;
-          if (target < 0 || target >= d.works.length) return d;
-          const works = [...d.works];
+          if (target < 0 || target >= value.works.length) return value;
+          const works = [...value.works];
           const [item] = works.splice(index, 1);
           works.splice(target, 0, item!);
-          return { ...d, works };
+          return { ...value, works };
         }),
       setLink: (index, patch) =>
-        withDraft((d) => ({
-          ...d,
-          links: d.links.map((x, j) => (j === index ? { ...x, ...patch } : x)),
+        withDraft((value) => ({
+          ...value,
+          links: value.links.map((link, linkIndex) =>
+            linkIndex === index ? { ...link, ...patch } : link,
+          ),
         })),
       addLink: () =>
-        withDraft((d) => ({
-          ...d,
-          links: [...d.links, { label: "Nouveau lien", url: "https://" }],
+        withDraft((value) => ({
+          ...value,
+          links: [...value.links, { label: "Nouveau lien", url: "https://" }],
         })),
       removeLink: (index) =>
-        withDraft((d) => ({
-          ...d,
-          links: d.links.filter((_, j) => j !== index),
+        withDraft((value) => ({
+          ...value,
+          links: value.links.filter((_, linkIndex) => linkIndex !== index),
         })),
       startEditing,
       cancelEditing,
+      togglePreview: () => {
+        if (!editing) return;
+        setPreview((current) => !current);
+        setHelpSafeStatus(setStatus, preview);
+      },
+      undo,
+      redo,
       save,
       clearStatus: () => {
         setStatus("");
@@ -199,6 +333,7 @@ export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
           setError("Ce fichier ne contient pas un portfolio valide.");
           return;
         }
+        const base = content;
         savedDraft.current =
           qc.getQueryData<{ content: Data }>([
             ...portfolioKey,
@@ -206,24 +341,36 @@ export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
           ])?.content ??
           q.data?.content ??
           DEFAULT;
-        setDraft({ ...content, ...incoming });
-        setEdit(true);
+        const next = mergeContent({ ...base, ...incoming });
+        setHistory({
+          draft: next,
+          past: [base].slice(-MAX_HISTORY),
+          future: [],
+        });
+        setEditing(true);
+        setPreview(false);
         setStatus("Contenu importé — vérifiez puis enregistrez.");
       },
     };
   }, [
     content,
     edit,
+    editing,
+    preview,
     dirty,
     saving,
     status,
     error,
+    history.past.length,
+    history.future.length,
     q.data,
     qc,
     startEditing,
     cancelEditing,
+    undo,
+    redo,
     save,
-    update,
+    updateDraft,
   ]);
 
   return (
@@ -231,11 +378,11 @@ export function PortfolioEditorProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useEditor(): EditorContextValue {
-  const ctx = useContext(EditorContext);
-  if (!ctx)
-    throw new Error(
-      "useEditor doit être utilisé dans <PortfolioEditorProvider>",
-    );
-  return ctx;
+function setHelpSafeStatus(
+  setStatus: (message: string) => void,
+  isPreview: boolean,
+) {
+  setStatus(
+    isPreview ? "" : "Aperçu du brouillon — le contenu public n’a pas changé.",
+  );
 }

@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnexionRouteImport } from './routes/connexion'
-import { Route as ProjetsIndexRouteImport } from './routes/projets/$index'
+import { Route as MariageRouteImport } from './routes/mariage'
+import { Route as MotDePasseRouteImport } from './routes/mot-de-passe'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ProjetsSlugRouteImport } from './routes/projets/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +26,86 @@ const ConnexionRoute = ConnexionRouteImport.update({
   path: '/connexion',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjetsIndexRoute = ProjetsIndexRouteImport.update({
-  id: '/projets/$index',
-  path: '/projets/$index',
+const MariageRoute = MariageRouteImport.update({
+  id: '/mariage',
+  path: '/mariage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MotDePasseRoute = MotDePasseRouteImport.update({
+  id: '/mot-de-passe',
+  path: '/mot-de-passe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjetsSlugRoute = ProjetsSlugRouteImport.update({
+  id: '/projets/$slug',
+  path: '/projets/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connexion': typeof ConnexionRoute
-  '/projets/$index': typeof ProjetsIndexRoute
+  '/mariage': typeof MariageRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connexion': typeof ConnexionRoute
-  '/projets/$index': typeof ProjetsIndexRoute
+  '/mariage': typeof MariageRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/connexion': typeof ConnexionRoute
-  '/projets/$index': typeof ProjetsIndexRoute
+  '/mariage': typeof MariageRoute
+  '/mot-de-passe': typeof MotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/connexion' | '/projets/$index'
+  fullPaths:
+    | '/'
+    | '/connexion'
+    | '/mariage'
+    | '/mot-de-passe'
+    | '/sitemap.xml'
+    | '/projets/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/connexion' | '/projets/$index'
-  id: '__root__' | '/' | '/connexion' | '/projets/$index'
+  to:
+    | '/'
+    | '/connexion'
+    | '/mariage'
+    | '/mot-de-passe'
+    | '/sitemap.xml'
+    | '/projets/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/connexion'
+    | '/mariage'
+    | '/mot-de-passe'
+    | '/sitemap.xml'
+    | '/projets/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConnexionRoute: typeof ConnexionRoute
-  ProjetsIndexRoute: typeof ProjetsIndexRoute
+  MariageRoute: typeof MariageRoute
+  MotDePasseRoute: typeof MotDePasseRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ProjetsSlugRoute: typeof ProjetsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +124,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConnexionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projets/$index': {
-      id: '/projets/$index'
-      path: '/projets/$index'
-      fullPath: '/projets/$index'
-      preLoaderRoute: typeof ProjetsIndexRouteImport
+    '/mariage': {
+      id: '/mariage'
+      path: '/mariage'
+      fullPath: '/mariage'
+      preLoaderRoute: typeof MariageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mot-de-passe': {
+      id: '/mot-de-passe'
+      path: '/mot-de-passe'
+      fullPath: '/mot-de-passe'
+      preLoaderRoute: typeof MotDePasseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projets/$slug': {
+      id: '/projets/$slug'
+      path: '/projets/$slug'
+      fullPath: '/projets/$slug'
+      preLoaderRoute: typeof ProjetsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +158,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConnexionRoute: ConnexionRoute,
-  ProjetsIndexRoute: ProjetsIndexRoute,
+  MariageRoute: MariageRoute,
+  MotDePasseRoute: MotDePasseRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ProjetsSlugRoute: ProjetsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
