@@ -10,6 +10,12 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // Accepte l'hôte de prévisualisation d'Arena (sous-domaine proxy) en plus
+  // des hôtes Lovable habituels, pour que le site s'affiche hors de Lovable.
+  vite: {
+    server: { allowedHosts: true },
+    preview: { allowedHosts: true },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

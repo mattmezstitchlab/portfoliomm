@@ -1,0 +1,13 @@
+node_modules
+dist
+.output
+.wrangler
+.vinxi
+.oj-cache
+.tanstack
+package-lock.json
+npm-debug.log*
+.DS_Store
+*.local
+.env
+.env.*
