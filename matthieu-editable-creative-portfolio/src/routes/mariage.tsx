@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { WeddingMicrositeEditor } from "@/components/wedding/WeddingMicrositeEditor";
 import {
   calculateWeddingTimeline,
   CEREMONY_STYLE_LABELS,
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/mariage")({
       {
         name: "description",
         content:
-          "Préparez le déroulé de votre mariage avec une timeline du jour J simple, personnalisable et imprimable.",
+          "Préparez le jour J, créez un mini-site d’invitation avec RSVP et choisissez vos images et vidéos de mariage.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -247,6 +248,23 @@ function WeddingSpace() {
               les horaires, les durées et les moments pour imaginer une journée
               qui vous ressemble.
             </p>
+            <nav
+              aria-label="Outils de l’espace mariage"
+              className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs print:hidden"
+            >
+              <a
+                href="#wedding-day"
+                className="underline underline-offset-4 transition-colors hover:text-muted-foreground"
+              >
+                Préparer le jour J
+              </a>
+              <a
+                href="#mini-site-rsvp"
+                className="underline underline-offset-4 transition-colors hover:text-muted-foreground"
+              >
+                Créer le mini-site RSVP
+              </a>
+            </nav>
           </div>
 
           <div className="flex flex-wrap gap-2 sm:max-w-64 sm:justify-end">
@@ -294,6 +312,7 @@ function WeddingSpace() {
         </section>
 
         <section
+          id="wedding-day"
           aria-labelledby="wedding-details-heading"
           className="py-9 md:py-12"
         >
@@ -310,7 +329,7 @@ function WeddingSpace() {
               </h2>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
-              Ces informations servent uniquement à préparer votre déroulé.
+              Ces informations alimentent aussi votre invitation et votre RSVP.
             </p>
           </div>
 
@@ -680,6 +699,12 @@ function WeddingSpace() {
             </section>
           )}
         </section>
+
+        <WeddingMicrositeEditor
+          plan={plan}
+          timeline={timeline}
+          onImportPlan={setPlan}
+        />
 
         <footer className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between print:hidden">
           <p>Une journée bien pensée laisse aussi de la place à l’imprévu.</p>
