@@ -1,24 +1,56 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useEditor } from "@/components/editor/editor-context";
 import { useCanEdit, useSession } from "@/lib/portfolio";
 
-export function EditBar({ edit, setEdit, onSave }: { edit: boolean; setEdit: (b: boolean) => void; onSave: () => Promise<void> }) {
+/**
+ * Entrée de l'éditeur, discrète dans l'en-tête du site : elle ne s'affiche
+ * qu'au propriétaire (ou à tout le monde quand le site est en mode local).
+ */
+export function EditBar() {
+  const { edit, startEditing, mode } = useEditor();
   const session = useSession();
   const canEdit = useCanEdit();
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState("");
-  if (!session) return <Link to="/connexion" className="text-xs text-muted-foreground hover:text-foreground">Connexion</Link>;
+
+  if (edit) return null;
+
+  if (mode === "cloud" && !session) {
+    return (
+      <Link
+        to="/connexion"
+        className="inline-flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+        title="Se connecter pour modifier le portfolio"
+      >
+        <Pencil className="h-3 w-3" />
+        <span className="hidden sm:inline">Modifier</span>
+      </Link>
+    );
+  }
+
   return (
     <div className="flex items-center gap-2 text-xs">
-      {msg && <span className="text-muted-foreground">{msg}</span>}
-      {canEdit && (edit ? (
-        <>
-          <button onClick={() => setEdit(false)} className="rounded-full border px-3 py-1">Annuler</button>
-          <button disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); setEdit(false); setMsg("Enregistré"); } catch { setMsg("Échec de l'enregistrement"); } setSaving(false); }} className="rounded-full bg-primary px-3 py-1 text-primary-foreground">{saving ? "…" : "Enregistrer"}</button>
-        </>
-      ) : <button onClick={() => { setMsg(""); setEdit(true); }} className="rounded-full bg-primary px-3 py-1 text-primary-foreground">Modifier</button>)}
-      <button onClick={() => supabase.auth.signOut()} className="text-muted-foreground hover:text-foreground">Déconnexion</button>
+      {canEdit ? (
+        <button
+          type="button"
+          onClick={startEditing}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+        >
+          <Pencil className="h-3 w-3" />
+          Modifier
+        </button>
+      ) : (
+        <span className="text-muted-foreground">Lecture seule</span>
+      )}
+      {session && (
+        <button
+          type="button"
+          onClick={() => void supabase.auth.signOut()}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          Déconnexion
+        </button>
+      )}
     </div>
   );
 }
