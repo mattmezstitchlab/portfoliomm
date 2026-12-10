@@ -158,10 +158,29 @@ et soirée — ainsi que des options à ajouter, comme le first look, une tradit
 ou une collation tardive. Les moments peuvent être renommés, réordonnés, retirés
 ou complétés.
 
-La configuration est enregistrée dans `localStorage` sur l’appareil utilisé :
-elle n’est pas envoyée au cloud ni publiée dans le portfolio. La page permet
-d’imprimer ou d’enregistrer en PDF, et d’importer/exporter une copie JSON. Elle
-est exclue de l’indexation des moteurs de recherche.
+La timeline et le brouillon du mini-site sont enregistrés dans `localStorage`
+sur l’appareil utilisé : rien n’est envoyé au cloud ni publié dans le portfolio.
+La page permet d’imprimer le déroulé, d’importer/exporter les configurations
+JSON et est exclue de l’indexation des moteurs de recherche.
+
+### Mini-site d’invitation et bibliothèque média
+
+Le panneau **Mini-site RSVP** réutilise les prénoms, la date, le lieu et la
+timeline. Il propose un texte d’accueil, trois ambiances, un aperçu bureau/mobile,
+une bibliothèque filtrable et la sélection d’une couverture et de huit médias
+maximum pour la galerie. La bibliothèque regroupe **34 images** de
+`MINISITEWEDDING`, `vow` et `WEDDINGCITY`, ainsi que **3 vidéos** de mariage
+issues de `byaime-one-page`. Les médias sont copiés dans
+`public/wedding-media/` pour fonctionner sans accès réseau à GitHub ; chaque
+fiche conserve son dépôt, son chemin et le commit source. Un média personnalisé
+peut aussi être ajouté par URL HTTPS directe.
+
+**Télécharger le mini-site** produit une page HTML à héberger. Les photos et
+vidéos référencent les copies servies par le portfolio à l’origine définie par
+`VITE_SITE_URL` ; le fichier HTML ne les embarque pas. Si l’invitation est
+hébergée ailleurs, il faudra conserver cet accès ou copier les médias. Sans
+backend, le RSVP prépare un e-mail et ne stocke ni ne centralise les réponses.
+Le projet JSON permet de transférer le brouillon d’un navigateur à un autre.
 
 ## SEO, navigation et accessibilité
 
