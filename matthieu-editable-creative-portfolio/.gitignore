@@ -5,7 +5,8 @@ dist
 .vinxi
 .oj-cache
 .tanstack
-package-lock.json
+test-results/
+playwright-report/
 npm-debug.log*
 .DS_Store
 *.local

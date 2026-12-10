@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useEditor } from "@/components/editor/editor-context";
+import { useEditor } from "@/components/editor/editor-context-store";
 import { useCanEdit, useSession } from "@/lib/portfolio";
 
 /**
@@ -9,11 +9,11 @@ import { useCanEdit, useSession } from "@/lib/portfolio";
  * qu'au propriétaire (ou à tout le monde quand le site est en mode local).
  */
 export function EditBar() {
-  const { edit, startEditing, mode } = useEditor();
+  const { editing, startEditing, mode, cloudError } = useEditor();
   const session = useSession();
   const canEdit = useCanEdit();
 
-  if (edit) return null;
+  if (editing) return null;
 
   if (mode === "cloud" && !session) {
     return (
@@ -30,6 +30,15 @@ export function EditBar() {
 
   return (
     <div className="flex items-center gap-2 text-xs">
+      {cloudError && (
+        <span
+          role="status"
+          title={cloudError}
+          className="max-w-[110px] truncate rounded-full bg-amber-100 px-2 py-1 text-[10px] text-amber-900 sm:max-w-none sm:text-xs"
+        >
+          Cloud indisponible · copie locale
+        </span>
+      )}
       {canEdit ? (
         <button
           type="button"

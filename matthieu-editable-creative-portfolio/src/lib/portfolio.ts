@@ -2,18 +2,53 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isVerifiedOwner } from "@/lib/owner";
+import { savePortfolioOnServer } from "@/lib/portfolio-actions";
+
+export type FrameDevice = "desktop" | "tablet" | "mobile" | "custom";
+
+/** Aperçu web affiché dans un cadre de terminal, avec un cadrage sauvegardé. */
+export type WebsiteFrame = {
+  id: string;
+  title: string;
+  url: string;
+  device: FrameDevice;
+  viewportWidth: number;
+  viewportHeight: number;
+  zoom: number;
+  panX: number;
+  panY: number;
+};
+
+export type ProjectVideo = {
+  id: string;
+  title: string;
+  url: string;
+  poster: string;
+};
 
 export type Work = {
   title: string;
+  slug: string;
   category: string;
   year: string;
+  client: string;
+  projectRole: string;
+  challenge: string;
+  approach: string;
+  result: string;
   image: string;
+  imageAlt: string;
   description: string;
   gallery: string[];
+  galleryAlt: string[];
+  frames: WebsiteFrame[];
+  videos: ProjectVideo[];
 };
 export type LinkItem = { label: string; url: string };
 export type Data = {
   name: string;
+  brand: string;
   role: string;
   intro: string;
   introMuted: string;
@@ -26,14 +61,76 @@ export type Data = {
 export const u = (id: string) =>
   `https://images.unsplash.com/${id}?w=1400&q=80&auto=format&fit=crop`;
 
+export function slugify(value: string): string {
+  return (
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "projet"
+  );
+}
+
+export function uniqueSlug(value: string, existing: Iterable<string>): string {
+  const base = slugify(value);
+  const used = new Set(existing);
+  let slug = base;
+  let suffix = 2;
+  while (used.has(slug)) {
+    slug = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  return slug;
+}
+
 export const emptyWork = (over: Partial<Work> = {}): Work => ({
   title: "Nouveau projet",
+  slug: slugify(over.title ?? "Nouveau projet"),
   category: "Catégorie",
   year: String(new Date().getFullYear()),
+  client: "",
+  projectRole: "",
+  challenge: "",
+  approach: "",
+  result: "",
   image: "",
+  imageAlt: over.title ?? "Visuel du projet",
   description:
     "Décrivez ici le projet : le contexte, votre rôle, la démarche et le résultat.",
   gallery: [],
+  galleryAlt: [],
+  frames: [],
+  videos: [],
+  ...over,
+});
+
+let frameSequence = 0;
+let videoSequence = 0;
+
+export const emptyProjectVideo = (
+  over: Partial<ProjectVideo> = {},
+): ProjectVideo => ({
+  id: `video-${Date.now().toString(36)}-${(++videoSequence).toString(36)}`,
+  title: "Film du projet",
+  url: "",
+  poster: "",
+  ...over,
+});
+
+export const emptyWebsiteFrame = (
+  over: Partial<WebsiteFrame> = {},
+): WebsiteFrame => ({
+  id: `web-${Date.now().toString(36)}-${(++frameSequence).toString(36)}`,
+  title: "Aperçu du site",
+  url: "",
+  device: "desktop",
+  viewportWidth: 1440,
+  viewportHeight: 900,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
   ...over,
 });
 
@@ -42,6 +139,7 @@ const w = (title: string, category: string, year: string, id: string): Work =>
 
 export const DEFAULT: Data = {
   name: "Matthieu Laurent\nLecointre",
+  brand: "M. L. Lecointre°",
   role: "Directeur artistique",
   intro: "Je suis Matthieu — directeur artistique",
   introMuted:
@@ -67,6 +165,75 @@ export const DEFAULT: Data = {
     w("Écho", "Édition", "2023", "photo-1550684376-efcbd6e3f031"),
   ],
 };
+
+export const FRAME_VIEWPORTS: Record<
+  FrameDevice,
+  { width: number; height: number }
+> = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 768, height: 1024 },
+  mobile: { width: 390, height: 844 },
+  custom: { width: 1280, height: 800 },
+};
+
+function normalizeWebsiteFrame(raw: unknown, index: number): WebsiteFrame {
+  const value =
+    raw && typeof raw === "object" ? (raw as Partial<WebsiteFrame>) : {};
+  const device: FrameDevice =
+    value.device === "tablet" ||
+    value.device === "mobile" ||
+    value.device === "custom"
+      ? value.device
+      : "desktop";
+  const viewport = FRAME_VIEWPORTS[device];
+  const numberInRange = (
+    candidate: unknown,
+    fallback: number,
+    min: number,
+    max: number,
+  ) => {
+    const number = Number(candidate);
+    return Number.isFinite(number)
+      ? Math.round(Math.max(min, Math.min(max, number)))
+      : fallback;
+  };
+  const decimalInRange = (
+    candidate: unknown,
+    fallback: number,
+    min: number,
+    max: number,
+  ) => {
+    const number = Number(candidate);
+    return Number.isFinite(number)
+      ? Math.max(min, Math.min(max, number))
+      : fallback;
+  };
+
+  return {
+    id:
+      typeof value.id === "string" && value.id.trim()
+        ? value.id
+        : `legacy-frame-${index}`,
+    title: String(value.title ?? "Aperçu du site"),
+    url: String(value.url ?? ""),
+    device,
+    viewportWidth: numberInRange(
+      value.viewportWidth,
+      viewport.width,
+      320,
+      2560,
+    ),
+    viewportHeight: numberInRange(
+      value.viewportHeight,
+      viewport.height,
+      240,
+      3000,
+    ),
+    zoom: decimalInRange(value.zoom, 1, 0.75, 2.5),
+    panX: decimalInRange(value.panX, 0, -50, 50),
+    panY: decimalInRange(value.panY, 0, -50, 50),
+  };
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Stockage : Lovable Cloud (Supabase) si configuré, sinon navigateur local   */
@@ -105,6 +272,7 @@ export function storageMode(): StorageMode {
 
 export const LOCAL_OWNER = "local-owner";
 export const LOCAL_KEY = "mm-portfolio:content:v1";
+export const CLOUD_FALLBACK_KEY = "mm-portfolio:cloud-fallback:v1";
 
 export function mergeContent(raw: unknown): Data {
   const c = (raw && typeof raw === "object" ? raw : {}) as Partial<Data>;
@@ -112,6 +280,8 @@ export function mergeContent(raw: unknown): Data {
     ...DEFAULT,
     ...c,
     name: typeof c.name === "string" && c.name.trim() ? c.name : DEFAULT.name,
+    brand:
+      typeof c.brand === "string" && c.brand.trim() ? c.brand : DEFAULT.brand,
     links:
       Array.isArray(c.links) && c.links.length
         ? c.links.map((l) => ({
@@ -119,11 +289,70 @@ export function mergeContent(raw: unknown): Data {
             url: String(l?.url ?? ""),
           }))
         : DEFAULT.links,
-    works: (Array.isArray(c.works) ? c.works : DEFAULT.works).map((x) => ({
-      ...emptyWork(),
-      ...x,
-      gallery: Array.isArray(x?.gallery) ? x.gallery : [],
-    })),
+    works: (() => {
+      const usedSlugs = new Set<string>();
+      return (Array.isArray(c.works) ? c.works : DEFAULT.works).map(
+        (x, index) => {
+          const baseWork = { ...emptyWork(), ...x };
+          const gallery = Array.isArray(x?.gallery)
+            ? x.gallery.map((image) => String(image ?? ""))
+            : [];
+          const suppliedGalleryAlt = Array.isArray(x?.galleryAlt)
+            ? x.galleryAlt
+            : [];
+          const videos = Array.isArray(x?.videos)
+            ? x.videos.map((video, videoIndex) => {
+                const value =
+                  video && typeof video === "object"
+                    ? (video as Partial<ProjectVideo>)
+                    : {};
+                return emptyProjectVideo({
+                  id:
+                    typeof value.id === "string" && value.id.trim()
+                      ? value.id
+                      : `legacy-video-${index}-${videoIndex}`,
+                  title: String(value.title ?? "Film du projet"),
+                  url: String(value.url ?? ""),
+                  poster: String(value.poster ?? ""),
+                });
+              })
+            : [];
+          const baseSlug = slugify(
+            typeof x?.slug === "string" && x.slug.trim()
+              ? x.slug
+              : String(baseWork.title ?? `projet-${index + 1}`),
+          );
+          let slug = baseSlug;
+          let suffix = 2;
+          while (usedSlugs.has(slug)) {
+            slug = `${baseSlug}-${suffix}`;
+            suffix += 1;
+          }
+          usedSlugs.add(slug);
+
+          return {
+            ...baseWork,
+            slug,
+            imageAlt: String(
+              x?.imageAlt ?? baseWork.title ?? "Visuel du projet",
+            ),
+            gallery,
+            galleryAlt: gallery.map((_, galleryIndex) =>
+              String(
+                suppliedGalleryAlt[galleryIndex] ??
+                  `${baseWork.title ?? "Projet"} — image ${galleryIndex + 1}`,
+              ),
+            ),
+            frames: Array.isArray(x?.frames)
+              ? x.frames.map((frame, frameIndex) =>
+                  normalizeWebsiteFrame(frame, frameIndex),
+                )
+              : [],
+            videos,
+          };
+        },
+      );
+    })(),
   };
 }
 
@@ -144,6 +373,42 @@ export function writeLocal(content: Data): void {
   window.localStorage.setItem(LOCAL_KEY, JSON.stringify(content));
 }
 
+export function readCloudFallback(): {
+  content: Data;
+  message: string;
+} | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CLOUD_FALLBACK_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as { content?: unknown; message?: unknown };
+    if (!value || typeof value !== "object" || !value.content) return null;
+    return {
+      content: mergeContent(value.content),
+      message:
+        typeof value.message === "string" && value.message.trim()
+          ? value.message
+          : "Le stockage partagé est indisponible.",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeCloudFallback(content: Data, message: string): void {
+  if (typeof window === "undefined")
+    throw new Error("Le navigateur n'est pas disponible");
+  window.localStorage.setItem(
+    CLOUD_FALLBACK_KEY,
+    JSON.stringify({ content, message, savedAt: new Date().toISOString() }),
+  );
+}
+
+export function clearCloudFallback(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(CLOUD_FALLBACK_KEY);
+}
+
 export const portfolioKey = ["portfolio"] as const;
 
 export type PortfolioSnapshot = {
@@ -154,43 +419,63 @@ export type PortfolioSnapshot = {
   cloudError: string | null;
 };
 
+export async function loadPortfolioSnapshot(): Promise<PortfolioSnapshot> {
+  const mode = storageMode();
+  if (mode === "local") {
+    return {
+      mode,
+      ownerId: LOCAL_OWNER,
+      content: readLocal(),
+      cloudError: null,
+    };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("portfolio")
+      .select("owner_id, content")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) throw error;
+
+    const fallback = readCloudFallback();
+    if (fallback) {
+      return {
+        mode: "local",
+        ownerId: LOCAL_OWNER,
+        content: fallback.content,
+        cloudError: fallback.message,
+      };
+    }
+
+    return {
+      mode,
+      ownerId: data?.owner_id ?? null,
+      content: mergeContent(data?.content),
+      cloudError: null,
+    };
+  } catch (error) {
+    const fallback = readCloudFallback();
+    return {
+      mode: "local",
+      ownerId: LOCAL_OWNER,
+      content: fallback?.content ?? readLocal(),
+      cloudError:
+        fallback?.message ??
+        (error instanceof Error ? error.message : "Cloud indisponible"),
+    };
+  }
+}
+
+/** Données publiques lues par les métadonnées et le sitemap côté serveur. */
+export async function getPublishedContent(): Promise<Data> {
+  return (await loadPortfolioSnapshot()).content;
+}
+
 export function usePortfolio() {
   return useQuery<PortfolioSnapshot>({
     queryKey: [...portfolioKey, storageMode()],
-    queryFn: async () => {
-      const mode = storageMode();
-      if (mode === "local") {
-        return {
-          mode,
-          ownerId: LOCAL_OWNER,
-          content: readLocal(),
-          cloudError: null,
-        };
-      }
-      try {
-        const { data, error } = await supabase
-          .from("portfolio")
-          .select("owner_id, content")
-          .eq("id", 1)
-          .maybeSingle();
-        if (error) throw error;
-        return {
-          mode,
-          ownerId: data?.owner_id ?? null,
-          content: mergeContent(data?.content),
-          cloudError: null,
-        };
-      } catch (e) {
-        // Le cloud existe mais ne répond pas : le site reste consultable et
-        // éditable localement au lieu d'afficher une page d'erreur.
-        return {
-          mode: "local",
-          ownerId: LOCAL_OWNER,
-          content: readLocal(),
-          cloudError: e instanceof Error ? e.message : "Cloud indisponible",
-        };
-      }
-    },
+    queryFn: loadPortfolioSnapshot,
   });
 }
 
@@ -220,37 +505,74 @@ export function useSession() {
 export function useCanEdit() {
   const session = useSession();
   const { data } = usePortfolio();
-  if (!data) return false;
-  if (data.mode === "local") return true;
+  // Le mode est déterminable avant la résolution asynchrone du query :
+  // retourner le même droit d’édition en SSR et à l’hydratation évite un
+  // placeholder « Lecture seule » transitoire en mode navigateur.
+  if (!data) return storageMode() === "local";
+  if (data.mode === "local" && !data.cloudError) return true;
+  if (!session || !isVerifiedOwner(session.user)) return false;
   return (
-    !!session && (data.ownerId === null || data.ownerId === session.user.id)
+    data.mode === "local" ||
+    data.ownerId === null ||
+    data.ownerId === session.user.id
   );
 }
 
+export type SaveResult = {
+  mode: StorageMode;
+  warning?: string;
+};
+
 export function useSave() {
   const qc = useQueryClient();
-  return async (content: Data) => {
-    const snap = qc.getQueryData<PortfolioSnapshot>([
-      ...portfolioKey,
-      storageMode(),
-    ]);
-    const mode = snap?.mode ?? storageMode();
-    if (mode === "local") {
+  return async (content: Data): Promise<SaveResult> => {
+    const configuredMode = storageMode();
+    const queryKey = [...portfolioKey, configuredMode];
+
+    if (configuredMode === "local") {
       writeLocal(content);
-    } else {
-      const { data: s } = await supabase.auth.getSession();
-      const uid = s.session?.user.id;
-      if (!uid) throw new Error("Non connecté");
-      const { error } = await supabase
-        .from("portfolio")
-        .update({
-          content: content as never,
-          owner_id: uid,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", 1);
-      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: portfolioKey });
+      return { mode: "local" };
     }
-    await qc.invalidateQueries({ queryKey: portfolioKey });
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!isVerifiedOwner(sessionData.session?.user)) {
+      throw new Error(
+        "Seule la session Google vérifiée du propriétaire peut enregistrer.",
+      );
+    }
+
+    try {
+      await savePortfolioOnServer({ data: content });
+      clearCloudFallback();
+      await qc.invalidateQueries({ queryKey: portfolioKey });
+      return { mode: "cloud" };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Cloud indisponible";
+      if (/OWNER_ACCESS_DENIED|Unauthorized|invalid token/i.test(message)) {
+        throw new Error(
+          "La session propriétaire n’est plus valide. Reconnectez-vous avec Google.",
+        );
+      }
+
+      const warning =
+        "Le cloud n’a pas confirmé l’enregistrement : cette copie reste uniquement dans ce navigateur.";
+      try {
+        writeCloudFallback(content, warning);
+      } catch {
+        throw new Error(
+          "Le cloud est indisponible et la mémoire de ce navigateur est pleine : les modifications n’ont pas été sauvegardées.",
+        );
+      }
+
+      qc.setQueryData<PortfolioSnapshot>(queryKey, {
+        mode: "local",
+        ownerId: LOCAL_OWNER,
+        content,
+        cloudError: warning,
+      });
+      return { mode: "local", warning };
+    }
   };
 }
