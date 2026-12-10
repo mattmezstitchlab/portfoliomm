@@ -1,0 +1,43 @@
+{
+  // Déploiement Cloudflare pour le portfolio.
+  //
+  // Le site est une application TanStack Start rendue côté serveur (SSR), pas
+  // un site HTML statique : il faut compiler puis déployer un Worker + ses
+  // assets. Ce fichier est à la RACINE du dépôt (là où Cloudflare exécute le
+  // build), et il s'occupe de tout :
+  //
+  //   1. `build.command` compile l'application dans son sous-dossier ;
+  //   2. `main` charge le Worker produit (.output/server/index.mjs) ;
+  //   3. `assets` sert les fichiers statiques produit (.output/public).
+  //
+  // Sans ce fichier, `wrangler deploy` à la racine ne trouve ni Worker ni
+  // dossier d'assets (« Could not detect a directory containing static
+  // files ») et le script par défaut `Hello world` reste en place.
+  //
+  // Le nom correspond au Worker qui porte déjà le domaine
+  // https://portfolio.lemondeaime.com (Workers → portfoliomattmez →
+  // Settings → Domains & Routes). Ne pas le changer, sinon le domaine
+  // continuerait de pointer sur l'ancien Worker.
+  "name": "portfoliomattmez",
+  "main": "./matthieu-editable-creative-portfolio/.output/server/index.mjs",
+  "assets": {
+    "directory": "./matthieu-editable-creative-portfolio/.output/public",
+    "binding": "ASSETS",
+  },
+  "build": {
+    "command": "npm install --no-audit --no-fund --legacy-peer-deps --prefix ./matthieu-editable-creative-portfolio && npm run build --prefix ./matthieu-editable-creative-portfolio",
+  },
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  // Le Worker est déjà empaqueté par Nitro : wrangler ne doit pas le re-bundler.
+  "no_bundle": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.mjs", "**/*.js"],
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}

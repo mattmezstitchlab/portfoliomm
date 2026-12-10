@@ -1,0 +1,14 @@
+# Cloudflare Workers : le site est compilé et déployé depuis la racine du
+# dépôt via wrangler.jsonc (Worker + assets SSR TanStack Start).
+# Les sorties de build ne doivent jamais être versionnées.
+node_modules
+matthieu-editable-creative-portfolio/node_modules
+matthieu-editable-creative-portfolio/.output
+matthieu-editable-creative-portfolio/.wrangler
+matthieu-editable-creative-portfolio/dist
+matthieu-editable-creative-portfolio/.vinxi
+matthieu-editable-creative-portfolio/.tanstack
+package-lock.json
+matthieu-editable-creative-portfolio/package-lock.json
+.wrangler
+.DS_Store

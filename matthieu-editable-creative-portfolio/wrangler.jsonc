@@ -1,0 +1,39 @@
+{
+  // Configuration de déploiement Cloudflare pour ce portfolio.
+  //
+  // Le projet est une application TanStack Start rendue côté serveur (SSR),
+  // pas un site HTML statique : le build (`npm run build`) produit deux choses
+  // dans `.output/` :
+  //
+  //   - `.output/server/index.mjs` : le Worker (SSR) → `main`
+  //   - `.output/public/`          : les fichiers statiques (CSS, JS, images)
+  //                                   servis par le binding `ASSETS`
+  //
+  // D'où la règle : `main` pointe le Worker, `assets.directory` pointe le
+  // dossier réellement généré par le build. Ne pas mettre `"directory": "."`,
+  // wrangler déploierait les fichiers du repo et ne lancerait jamais le site.
+  //
+  // Le nom DOIT être celui du Worker qui porte déjà le domaine
+  // `https://portfolio.lemondeaime.com` (Workers → portfoliomattmez →
+  // Settings → Domains & Routes). Déployer sous un autre nom créerait un
+  // worker séparé et le domaine continuerait d'afficher `Hello world`.
+  "name": "portfoliomattmez",
+  "main": ".output/server/index.mjs",
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS",
+  },
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  // Le Worker est déjà empaqueté par Nitro : wrangler ne doit pas le re-bundler.
+  "no_bundle": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.mjs", "**/*.js"],
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}
