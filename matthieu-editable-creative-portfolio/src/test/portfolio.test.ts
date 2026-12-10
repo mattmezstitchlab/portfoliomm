@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeContent, slugify, uniqueSlug } from "@/lib/portfolio";
+import { DEFAULT, mergeContent, slugify, uniqueSlug, u } from "@/lib/portfolio";
 
 describe("Contenu et URL des projets", () => {
   it("génère des slugs lisibles et uniques", () => {
@@ -39,5 +39,26 @@ describe("Contenu et URL des projets", () => {
         },
       ],
     });
+  });
+});
+
+
+describe("Maquettes web de démonstration", () => {
+  it("utilise six visuels locaux distincts", () => {
+    expect(DEFAULT.works).toHaveLength(6);
+    expect(new Set(DEFAULT.works.map((work) => work.image)).size).toBe(6);
+    for (const work of DEFAULT.works) {
+      expect(work.image).toBe(`/portfolio-concepts/${work.slug}.svg`);
+      expect(work.imageAlt).toContain("Maquette de démonstration");
+    }
+  });
+  it("remplace uniquement une image générique historique et conserve les médias personnalisés", () => {
+    const original = DEFAULT.works[0];
+    const legacy = { ...original, image: u("photo-1618005182384-a83a8bd57fbe") };
+    const custom = { ...DEFAULT.works[1], image: "https://example.org/custom.webp", imageAlt: "Mon visuel" };
+    const content = mergeContent({ works: [legacy, custom] });
+    expect(content.works[0].image).toBe(original.image);
+    expect(content.works[1].image).toBe(custom.image);
+    expect(content.works[1].imageAlt).toBe(custom.imageAlt);
   });
 });

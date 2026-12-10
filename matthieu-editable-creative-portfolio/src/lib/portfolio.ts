@@ -134,8 +134,31 @@ export const emptyWebsiteFrame = (
   ...over,
 });
 
-const w = (title: string, category: string, year: string, id: string): Work =>
-  emptyWork({ title, category, year, image: u(id) });
+// Replace only the original stock images; keep owner-uploaded media intact.
+const DEMO_VISUALS: Record<string, { slug: string; alt: string }> = {
+  "photo-1618005182384-a83a8bd57fbe": { slug: "lumen", alt: "Maquette de démonstration web — objets & luminaire, versions ordinateur et mobile" },
+  "photo-1605721911519-3dfeb3be25e7": { slug: "atelier-nord", alt: "Maquette de démonstration web — architecture & habitat, versions ordinateur et mobile" },
+  "photo-1541701494587-cb58502866ab": { slug: "mode", alt: "Maquette de démonstration web — mode & création, versions ordinateur et mobile" },
+  "photo-1620641788421-7a1c342ea42e": { slug: "forme", alt: "Maquette de démonstration web — bien-être & e-commerce, versions ordinateur et mobile" },
+  "photo-1557672172-298e090bd0f1": { slug: "silence", alt: "Maquette de démonstration web — hôtellerie & tourisme, versions ordinateur et mobile" },
+  "photo-1550684376-efcbd6e3f031": { slug: "echo", alt: "Maquette de démonstration web — culture & média, versions ordinateur et mobile" },
+};
+
+const demoImage = (slug: string) => `/portfolio-concepts/${slug}.svg`;
+
+const w = (title: string, category: string, year: string, id: string): Work => {
+  const demo = DEMO_VISUALS[id];
+  return emptyWork({ title, category, year, image: demo ? demoImage(demo.slug) : u(id), imageAlt: demo?.alt ?? title });
+};
+
+function replaceOriginalStockImage(work: Work): Work {
+  for (const [id, demo] of Object.entries(DEMO_VISUALS)) {
+    if (work.slug === demo.slug && work.image === u(id)) {
+      return { ...work, image: demoImage(demo.slug), imageAlt: demo.alt };
+    }
+  }
+  return work;
+}
 
 export const DEFAULT: Data = {
   name: "Matthieu Laurent\nLecointre",
@@ -330,7 +353,7 @@ export function mergeContent(raw: unknown): Data {
           }
           usedSlugs.add(slug);
 
-          return {
+          return replaceOriginalStockImage({
             ...baseWork,
             slug,
             imageAlt: String(
@@ -349,7 +372,7 @@ export function mergeContent(raw: unknown): Data {
                 )
               : [],
             videos,
-          };
+          });
         },
       );
     })(),
