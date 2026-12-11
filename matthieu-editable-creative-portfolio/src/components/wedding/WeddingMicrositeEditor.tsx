@@ -1,16 +1,14 @@
 import {
-  ArrowDownToLine,
-  Film,
-  ImagePlus,
-  Monitor,
-  Search,
-  Smartphone,
-  Upload,
-} from "lucide-react";
+  applyWeddingCollection,
+  WEDDING_COLLECTION_PRESETS,
+  type WeddingCollectionId,
+} from "@/lib/wedding-collections";
+import { ArrowDownToLine, Film, ImagePlus, Search, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, CSSProperties, FormEvent } from "react";
+import type { ChangeEvent, CSSProperties, FormEvent, ReactNode } from "react";
 import {
   buildWeddingMicrositeHtml,
+  buildWeddingInvitationHtml,
   buildWeddingRsvpMailto,
   createDefaultWeddingMicrositeDraft,
   createWeddingMicrositeProject,
@@ -33,6 +31,8 @@ import {
 } from "@/lib/wedding-media";
 import {
   formatWeddingTime,
+  isWeddingMomentPublic,
+  type WeddingMoment,
   type WeddingPlan,
   type WeddingTimelineEntry,
 } from "@/lib/wedding-timeline";
@@ -42,14 +42,17 @@ const fieldClassName =
 const smallButtonClassName =
   "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40";
 
-type EditorPanel = "content" | "media" | "rsvp";
+type EditorPanel = "content" | "media" | "rsvp" | "invitation";
 type MediaFilter = "all" | WeddingMediaKind;
-type PreviewMode = "desktop" | "mobile";
 
 type WeddingMicrositeEditorProps = {
   plan: WeddingPlan;
   timeline: WeddingTimelineEntry[];
   onImportPlan: (plan: WeddingPlan) => void;
+  onUpdatePlan?: (patch: Partial<WeddingPlan>) => void;
+  onUpdateMoment?: (id: string, patch: Partial<WeddingMoment>) => void;
+  details?: ReactNode;
+  timelineEditor?: ReactNode;
 };
 
 function formatInvitationDate(value: string): string {
@@ -89,6 +92,10 @@ export function WeddingMicrositeEditor({
   plan,
   timeline,
   onImportPlan,
+  onUpdatePlan,
+  onUpdateMoment,
+  details,
+  timelineEditor,
 }: WeddingMicrositeEditorProps) {
   const [draft, setDraft] = useState(createDefaultWeddingMicrositeDraft);
   const [ready, setReady] = useState(false);
@@ -96,7 +103,24 @@ export function WeddingMicrositeEditor({
     "Chargement du brouillon…",
   );
   const [panel, setPanel] = useState<EditorPanel>("content");
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
+  const [editInPlace, setEditInPlace] = useState(false);
+  const [showTools, setShowTools] = useState(false);
+  const [showTimeline, setShowTimeline] = useState(false);
+  const openPanel = (which: "settings" | "timeline") => {
+    if (which === "settings") setShowTools(true);
+    else setShowTimeline(true);
+    window.setTimeout(
+      () =>
+        document
+          .getElementById(
+            which === "settings"
+              ? "wedding-editor-panel"
+              : "wedding-timeline-panel",
+          )
+          ?.scrollIntoView?.({ behavior: "smooth", block: "start" }),
+      0,
+    );
+  };
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>("all");
   const [mediaSearch, setMediaSearch] = useState("");
   const [mediaMessage, setMediaMessage] = useState("");
@@ -166,10 +190,7 @@ export function WeddingMicrositeEditor({
     });
   }, [media, mediaFilter, mediaSearch]);
   const guestMoments = useMemo(
-    () =>
-      timeline
-        .filter((entry) => entry.moment.section !== "préparatifs")
-        .slice(0, 6),
+    () => timeline.filter((entry) => isWeddingMomentPublic(entry.moment)),
     [timeline],
   );
   const emailReady = isValidWeddingEmail(draft.rsvpEmail);
@@ -322,32 +343,55 @@ export function WeddingMicrositeEditor({
     <section
       id="mini-site-rsvp"
       aria-labelledby="microsite-heading"
-      className="border-t border-border py-12 md:py-16 print:hidden"
+      className="py-8"
     >
-      <div className="mb-8 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <div>
-          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            03 — L’invitation
-          </p>
-          <h2
+      <div className="sticky top-0 z-40 mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/95 px-2 py-3 backdrop-blur print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1
             id="microsite-heading"
-            className="mt-2 max-w-3xl text-3xl font-medium tracking-tight md:text-5xl"
+            className="mr-2 text-sm font-semibold tracking-tight"
           >
-            Un mini-site, vos images, un RSVP.
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Composez une invitation avec les informations du jour J, choisissez
-            vos visuels et prévisualisez le formulaire avant de télécharger une
-            page HTML à héberger. Les médias restent servis par le portfolio.
-          </p>
+            Votre atelier mariage{" "}
+            <span className="hidden text-muted-foreground sm:inline">
+              / votre mini-site
+            </span>
+          </h1>
+          <button
+            type="button"
+            aria-pressed={editInPlace}
+            onClick={() => setEditInPlace(!editInPlace)}
+            className={
+              editInPlace
+                ? smallButtonClassName
+                : "inline-flex min-h-9 items-center rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background"
+            }
+          >
+            {editInPlace ? "Voir comme un invité" : "Modifier sur place"}
+          </button>
+          <button
+            type="button"
+            onClick={() => openPanel("settings")}
+            className={smallButtonClassName}
+          >
+            Réglages & faire-part
+          </button>
+          {timelineEditor && (
+            <button
+              type="button"
+              onClick={() => openPanel("timeline")}
+              className={smallButtonClassName}
+            >
+              Timeline privée
+            </button>
+          )}
         </div>
-        <div className="flex flex-wrap gap-2 md:justify-end">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={downloadHtml}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className={smallButtonClassName}
           >
-            <ArrowDownToLine aria-hidden="true" className="h-3.5 w-3.5" />
+            <ArrowDownToLine aria-hidden="true" className="h-3.5 w-3.5" />{" "}
             Télécharger le mini-site
           </button>
           <button
@@ -355,7 +399,6 @@ export function WeddingMicrositeEditor({
             onClick={downloadProject}
             className={smallButtonClassName}
           >
-            <ArrowDownToLine aria-hidden="true" className="h-3.5 w-3.5" />
             Projet JSON
           </button>
           <button
@@ -363,7 +406,6 @@ export function WeddingMicrositeEditor({
             onClick={() => importInput.current?.click()}
             className={smallButtonClassName}
           >
-            <Upload aria-hidden="true" className="h-3.5 w-3.5" />
             Importer
           </button>
           <input
@@ -376,27 +418,54 @@ export function WeddingMicrositeEditor({
           />
         </div>
       </div>
-
-      <div className="mb-6 grid gap-3 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground sm:grid-cols-2 sm:p-5">
+      <details className="mb-2 px-2 text-xs leading-relaxed text-muted-foreground print:hidden">
+        <summary className="cursor-pointer py-2">
+          Sauvegarde locale et confidentialité
+        </summary>
         <p>
-          <strong className="font-medium text-foreground">
-            Brouillon local.
-          </strong>{" "}
-          {storageStatus} Aucune donnée n’est envoyée au cloud ni publiée dans
-          le portfolio.
+          {storageStatus} Les notes privées restent dans ce navigateur et dans
+          les fichiers JSON ; ne partagez pas ces fichiers avec les invités. Le
+          RSVP prépare un e-mail, sans centraliser les réponses. Le mini-site
+          HTML doit être hébergé.
         </p>
-        <p>
-          <strong className="font-medium text-foreground">
-            Réponses RSVP.
-          </strong>{" "}
-          Sans backend, l’invitation prépare un e-mail pour les mariés ; elle ne
-          collecte ni ne centralise les réponses.
-        </p>
-      </div>
+      </details>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:items-start">
-        <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <details className="mb-4 rounded-lg border border-border px-4 py-3 text-xs leading-relaxed print:hidden">
+        <summary className="cursor-pointer font-medium">
+          Vérifier ce qui sera partagé
+        </summary>
+        <p className="mt-3 text-muted-foreground">
+          Le mini-site invité contiendra {guestMoments.length} moment
+          {guestMoments.length > 1 ? "s" : ""} visible
+          {guestMoments.length > 1 ? "s" : ""} et les contenus publics affichés
+          en mode invité. Les moments masqués et les notes privées ne sont pas
+          inclus dans le HTML invité ni le faire-part.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Le fichier projet JSON contient les notes privées : ne le partagez pas
+          avec vos invités. La sauvegarde dans ce navigateur n’est pas chiffrée
+          et le mini-site téléchargé n’est pas protégé par mot de passe.
+        </p>
+      </details>
+
+      <div className="flex flex-col gap-6 print:block">
+        <div
+          id="wedding-editor-panel"
+          className={`${showTools ? "block" : "hidden"} order-2 w-full min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 print:hidden`}
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-xl font-medium">Réglages du mini-site</h2>
+            <button
+              type="button"
+              onClick={() => setShowTools(false)}
+              className={smallButtonClassName}
+            >
+              Fermer
+            </button>
+          </div>
+          {details}
           <nav
+            id="wedding-media-settings"
             aria-label="Réglages du mini-site"
             className="mb-5 flex flex-wrap gap-2 border-b border-border pb-4"
           >
@@ -404,6 +473,7 @@ export function WeddingMicrositeEditor({
               ["content", "Contenu"],
               ["media", `Bibliothèque · ${media.length}`],
               ["rsvp", "RSVP"],
+              ["invitation", "Faire-part"],
             ].map(([value, label]) => (
               <button
                 key={value}
@@ -445,9 +515,46 @@ export function WeddingMicrositeEditor({
               </label>
               <fieldset>
                 <legend className="text-xs font-medium text-muted-foreground">
+                  Collection
+                </legend>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Changer de collection remplace les styles de l’enveloppe, du
+                  faire-part et du mini-site, sans modifier vos contenus ni vos
+                  notes.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(
+                    Object.keys(
+                      WEDDING_COLLECTION_PRESETS,
+                    ) as WeddingCollectionId[]
+                  ).map((id) => (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-pressed={draft.collectionStyle === id}
+                      className={smallButtonClassName}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Appliquer la collection ${WEDDING_COLLECTION_PRESETS[id].name} ? Vos choix de style seront remplacés ; vos contenus seront conservés.`,
+                          )
+                        )
+                          setDraft((current) =>
+                            applyWeddingCollection(current, id),
+                          );
+                      }}
+                    >
+                      {WEDDING_COLLECTION_PRESETS[id].name}
+                      {draft.collectionStyle === id ? " · sélectionnée" : ""}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="text-xs font-medium text-muted-foreground">
                   Ambiance du mini-site
                 </legend>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                <div className="mt-2 grid gap-2">
                   {Object.entries(WEDDING_MICROSITE_THEMES).map(
                     ([value, option]) => (
                       <button
@@ -485,6 +592,82 @@ export function WeddingMicrositeEditor({
             </div>
           )}
 
+          {panel === "invitation" && (
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium">
+                Votre faire-part à imprimer
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Personnalisez le texte ; les prénoms, la date, le lieu et le
+                style du faire-part sont repris de votre création. Le fichier
+                HTML s’ouvre dans votre navigateur pour être imprimé ou
+                enregistré en PDF.
+              </p>
+              <label className="block text-xs font-medium text-muted-foreground">
+                Texte du faire-part
+                <textarea
+                  rows={4}
+                  maxLength={1000}
+                  value={draft.invitationText}
+                  onChange={(event) =>
+                    updateDraft({ invitationText: event.target.value })
+                  }
+                  className={fieldClassName}
+                />
+              </label>
+              <div
+                className="rounded-lg p-6 text-center"
+                style={{
+                  background: {
+                    ivoire: "#f5f1e8",
+                    blanc: "#fff",
+                    kraft: "#e0d0b6",
+                  }[draft.invitationAppearance.paperStyle],
+                  color: "#292824",
+                  border:
+                    draft.invitationAppearance.designStyle === "cadre"
+                      ? "1px solid #c9c1b4"
+                      : "1px solid transparent",
+                  textAlign:
+                    draft.invitationAppearance.designStyle === "editorial"
+                      ? "left"
+                      : "center",
+                  fontFamily: {
+                    classique: "Georgia, serif",
+                    moderne: "Arial, sans-serif",
+                    manuscrite: "cursive",
+                  }[draft.invitationAppearance.fontStyle],
+                }}
+              >
+                <p className="text-[10px] uppercase tracking-widest">
+                  Vous êtes invités
+                </p>
+                <p className="my-4 text-3xl">{invitationNames}</p>
+                <p className="whitespace-pre-line text-xs leading-relaxed">
+                  {draft.invitationText}
+                </p>
+                <p className="mt-4 text-xs">
+                  {invitationDate}
+                  <br />
+                  {plan.ceremonyTime} · {invitationVenue}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={smallButtonClassName}
+                onClick={() =>
+                  downloadTextFile(
+                    `${slugify(plan.coupleNames || "mariage")}-faire-part.html`,
+                    buildWeddingInvitationHtml(plan, draft),
+                    "text/html;charset=utf-8",
+                  )
+                }
+              >
+                Télécharger le faire-part à imprimer
+              </button>
+            </div>
+          )}
+
           {panel === "media" && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -507,6 +690,10 @@ export function WeddingMicrositeEditor({
                   </p>
                 </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                Ces images sont des bases d’inspiration ; vérifiez les droits
+                avant toute diffusion.
+              </p>
               <label
                 htmlFor="wedding-media-search"
                 className="block text-xs font-medium text-muted-foreground"
@@ -559,7 +746,7 @@ export function WeddingMicrositeEditor({
                   {mediaMessage}
                 </p>
               )}
-              <ul className="grid max-h-[34rem] grid-cols-2 gap-3 overflow-auto pr-1 sm:grid-cols-3">
+              <ul className="grid max-h-[34rem] grid-cols-2 gap-3 overflow-auto pr-1">
                 {visibleMedia.map((asset) => {
                   const isCover = draft.heroMediaId === asset.id;
                   const inGallery = draft.galleryMediaIds.includes(asset.id);
@@ -639,7 +826,10 @@ export function WeddingMicrositeEditor({
                             rel="noreferrer"
                             className="block text-center text-[10px] text-muted-foreground underline underline-offset-2"
                           >
-                            Voir la source
+                            {asset.sourceRepo ===
+                            "Visuels fournis · inspiration"
+                              ? "Voir le visuel"
+                              : "Voir la source"}
                           </a>
                         </div>
                       </article>
@@ -753,161 +943,370 @@ export function WeddingMicrositeEditor({
                 centralisée.
               </p>
               <p className="text-xs text-muted-foreground">
-                Testez le formulaire dans l’aperçu à droite. L’e-mail s’ouvrira
-                dans la messagerie de l’invité.
+                Testez le formulaire dans l’aperçu. L’e-mail s’ouvrira dans la
+                messagerie de l’invité.
               </p>
             </div>
           )}
         </div>
 
-        <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                Aperçu en direct
-              </p>
-              <h3 className="mt-1 text-sm font-medium">Votre invitation</h3>
-            </div>
-            <div className="flex gap-2" aria-label="Format de l’aperçu">
-              <button
-                type="button"
-                aria-pressed={previewMode === "desktop"}
-                onClick={() => setPreviewMode("desktop")}
-                className={`${smallButtonClassName} ${previewMode === "desktop" ? "bg-foreground text-background" : "text-muted-foreground"}`}
-              >
-                <Monitor aria-hidden="true" className="h-3.5 w-3.5" /> Bureau
-              </button>
-              <button
-                type="button"
-                aria-pressed={previewMode === "mobile"}
-                onClick={() => setPreviewMode("mobile")}
-                className={`${smallButtonClassName} ${previewMode === "mobile" ? "bg-foreground text-background" : "text-muted-foreground"}`}
-              >
-                <Smartphone aria-hidden="true" className="h-3.5 w-3.5" /> Mobile
-              </button>
-            </div>
-          </div>
+        <div className="order-1 min-w-0 print:hidden">
           <article
             aria-label="Aperçu du mini-site RSVP"
-            className={`mx-auto overflow-hidden rounded-xl border border-border shadow-sm transition-[max-width] ${previewMode === "mobile" ? "max-w-[390px]" : "max-w-none"}`}
+            tabIndex={0}
+            className={`overflow-hidden collection-${draft.collectionStyle}`}
             style={
               {
                 backgroundColor: theme.background,
                 color: theme.foreground,
+                "--wedding-page": theme.background,
+                "--wedding-accent": theme.accent,
               } as CSSProperties
             }
           >
-            <div className="relative flex min-h-[330px] items-end overflow-hidden bg-neutral-800 sm:min-h-[420px]">
-              <img
-                src={heroMedia.url}
-                alt={heroMedia.alt}
-                loading="eager"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-                aria-hidden="true"
-              />
-              <div className="relative z-10 p-6 text-white sm:p-9">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-white/80">
-                  Vous êtes invités
-                </p>
-                <h4 className="mt-2 max-w-xl font-serif text-4xl font-normal leading-[0.95] tracking-tight sm:text-6xl">
-                  {invitationNames}
-                </h4>
-                <p className="mt-4 text-sm text-white/90">
-                  {invitationDate} · {invitationVenue}
-                </p>
-                <a
-                  href="#rsvp-preview"
-                  className="mt-6 inline-flex min-h-10 items-center rounded-full border border-white/80 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white hover:text-neutral-900"
+            {draft.collectionStyle === "minimaliste" && (
+              <nav
+                className="wedding-minimal-nav"
+                aria-label="Navigation du mariage"
+              >
+                <strong>NOTRE MARIAGE</strong>
+                <div>
+                  <a href="#wedding-programme">Programme</a>
+                  {(editInPlace || draft.practicalInfo) && (
+                    <a href="#wedding-practical">Infos pratiques</a>
+                  )}
+                  <a href="#rsvp-preview">RSVP</a>
+                </div>
+              </nav>
+            )}
+            <div className="wedding-tabletop">
+              <div className="wedding-tablet" aria-label="Aperçu sur tablette">
+                <span className="wedding-tablet__camera" aria-hidden="true" />
+                <div
+                  className="wedding-tablet__screen"
+                  style={{
+                    backgroundColor: theme.surface,
+                    color: theme.foreground,
+                  }}
                 >
-                  Répondre à l’invitation
-                </a>
+                  <span
+                    className="wedding-tablet__corner wedding-tablet__corner--tl"
+                    aria-hidden="true"
+                  >
+                    ❧
+                  </span>
+                  <span
+                    className="wedding-tablet__corner wedding-tablet__corner--tr"
+                    aria-hidden="true"
+                  >
+                    ❧
+                  </span>
+                  <span
+                    className="wedding-tablet__corner wedding-tablet__corner--bl"
+                    aria-hidden="true"
+                  >
+                    ❧
+                  </span>
+                  <span
+                    className="wedding-tablet__corner wedding-tablet__corner--br"
+                    aria-hidden="true"
+                  >
+                    ❧
+                  </span>
+                  <div className="wedding-tablet__monogram">
+                    {editInPlace && onUpdatePlan ? (
+                      <input
+                        aria-label="Modifier les prénoms dans l’aperçu"
+                        value={plan.coupleNames}
+                        maxLength={120}
+                        onChange={(event) =>
+                          onUpdatePlan({ coupleNames: event.target.value })
+                        }
+                      />
+                    ) : (
+                      invitationNames
+                    )}
+                  </div>
+                  <div className="wedding-tablet__content">
+                    <p className="wedding-tablet__eyebrow">Vous êtes invités</p>
+                    <h2 className="wedding-tablet__title">
+                      {editInPlace ? (
+                        <textarea
+                          aria-label="Modifier la phrase d’accueil dans l’aperçu"
+                          rows={3}
+                          maxLength={180}
+                          value={draft.introduction}
+                          onChange={(event) =>
+                            updateDraft({ introduction: event.target.value })
+                          }
+                        />
+                      ) : (
+                        draft.introduction || "Une journée à partager."
+                      )}
+                    </h2>
+                    <div
+                      className="wedding-tablet__ornament"
+                      aria-hidden="true"
+                    >
+                      ────── ❧ ──────
+                    </div>
+                    <div className="wedding-tablet__message">
+                      {editInPlace ? (
+                        <textarea
+                          aria-label="Modifier le mot aux invités dans l’aperçu"
+                          rows={4}
+                          maxLength={1200}
+                          value={draft.story}
+                          onChange={(event) =>
+                            updateDraft({ story: event.target.value })
+                          }
+                        />
+                      ) : (
+                        draft.story
+                      )}
+                    </div>
+                    <p className="wedding-tablet__date">
+                      {invitationDate} · {plan.ceremonyTime} · {invitationVenue}
+                    </p>
+                  </div>
+                  <a className="wedding-tablet__rsvp" href="#rsvp-preview">
+                    RSVP <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
             </div>
-            <div className="px-5 py-8 sm:px-9 sm:py-10">
-              <p
-                className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--wedding-muted)]"
-                style={{ color: theme.muted }}
-              >
-                Le plaisir de vous retrouver
-              </p>
-              <h4 className="mt-3 font-serif text-3xl font-normal leading-tight tracking-tight sm:text-4xl">
-                {draft.introduction || "Une journée à partager."}
-              </h4>
-              <p
-                className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed"
-                style={{ color: theme.muted }}
-              >
-                {draft.story}
-              </p>
-              <div className="mt-6 grid gap-2 sm:grid-cols-3">
+            <div className="wedding-preview-body mx-auto max-w-[1400px] px-6 py-12 md:px-12 md:py-20">
+              <div className="wedding-feature-image">
+                <img src={heroMedia.url} alt={heroMedia.alt} loading="lazy" />
+                {editInPlace && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPanel("media");
+                      openPanel("settings");
+                    }}
+                  >
+                    Changer la couverture
+                  </button>
+                )}
+              </div>
+              <div className="wedding-preview-facts mt-10 grid gap-3 sm:grid-cols-3">
                 <PreviewFact
                   label="La date"
                   value={invitationDate}
                   theme={theme}
+                  edit={editInPlace && Boolean(onUpdatePlan)}
+                  inputType="date"
+                  rawValue={plan.date}
+                  onChange={(value) => onUpdatePlan?.({ date: value })}
                 />
                 <PreviewFact
                   label="Le lieu"
                   value={invitationVenue}
                   theme={theme}
+                  edit={editInPlace && Boolean(onUpdatePlan)}
+                  rawValue={plan.venue}
+                  onChange={(value) => onUpdatePlan?.({ venue: value })}
                 />
                 <PreviewFact
                   label="La cérémonie"
                   value={plan.ceremonyTime || "À confirmer"}
                   theme={theme}
+                  edit={editInPlace && Boolean(onUpdatePlan)}
+                  inputType="time"
+                  rawValue={plan.ceremonyTime}
+                  onChange={(value) => onUpdatePlan?.({ ceremonyTime: value })}
                 />
               </div>
-              <section className="mt-10 border-t border-current/15 pt-7">
+              <section
+                id="wedding-programme"
+                className="wedding-preview-section mt-10 border-t border-current/15 pt-7"
+              >
                 <p
                   className="text-[10px] uppercase tracking-[0.18em]"
                   style={{ color: theme.muted }}
                 >
                   Quelques repères
                 </p>
-                <h4 className="mt-2 font-serif text-3xl font-normal tracking-tight">
+                <h4 className="mt-2 text-4xl font-semibold tracking-[-0.05em] md:text-6xl">
                   Le fil de la journée
                 </h4>
-                <ol className="mt-4 divide-y divide-current/10">
-                  {guestMoments.map(({ moment, startMinute }) => (
-                    <li
-                      key={moment.id}
-                      className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 py-3"
-                    >
-                      <time
-                        className="pt-0.5 font-mono text-xs tabular-nums"
-                        style={{ color: theme.muted }}
+                <ol className="wedding-preview-schedule mt-4 divide-y divide-current/10">
+                  {(editInPlace ? timeline : guestMoments).map(
+                    ({ moment, startMinute }) => (
+                      <li
+                        key={moment.id}
+                        className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 py-3"
                       >
-                        {formatWeddingTime(startMinute)}
-                      </time>
-                      <div>
-                        <p className="text-sm font-medium">{moment.title}</p>
-                        {moment.description && (
-                          <p
-                            className="mt-1 text-xs leading-relaxed"
-                            style={{ color: theme.muted }}
-                          >
-                            {moment.description}
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  ))}
+                        <time
+                          className="pt-0.5 font-mono text-xs tabular-nums"
+                          style={{ color: theme.muted }}
+                        >
+                          {formatWeddingTime(startMinute)}
+                        </time>
+                        <div>
+                          {editInPlace && onUpdateMoment ? (
+                            <div className="space-y-2">
+                              <label className="flex items-center gap-2 text-[10px]">
+                                <input
+                                  type="checkbox"
+                                  checked={isWeddingMomentPublic(moment)}
+                                  onChange={(event) =>
+                                    onUpdateMoment(moment.id, {
+                                      visibleToGuests: event.target.checked,
+                                    })
+                                  }
+                                />{" "}
+                                Visible par les invités{" "}
+                                <span className="sr-only">
+                                  — {moment.title}
+                                </span>
+                              </label>
+                              <input
+                                aria-label={`Modifier le titre : ${moment.title}`}
+                                value={moment.title}
+                                maxLength={100}
+                                onChange={(event) =>
+                                  onUpdateMoment(moment.id, {
+                                    title: event.target.value,
+                                  })
+                                }
+                                className="w-full border-b border-dashed border-current bg-transparent text-sm font-medium outline-none"
+                              />
+                              <textarea
+                                aria-label={`Modifier la description : ${moment.title}`}
+                                value={moment.description}
+                                maxLength={500}
+                                rows={3}
+                                onChange={(event) =>
+                                  onUpdateMoment(moment.id, {
+                                    description: event.target.value,
+                                  })
+                                }
+                                className="w-full resize-y border-b border-dashed border-current bg-transparent text-xs outline-none"
+                              />
+                              <details className="rounded bg-black/5 p-2">
+                                <summary className="cursor-pointer text-xs font-medium">
+                                  + Organisation privée
+                                </summary>
+                                <label className="mt-2 block text-xs">
+                                  Notes privées — {moment.title}
+                                  <textarea
+                                    rows={3}
+                                    maxLength={4000}
+                                    value={moment.privateNotes ?? ""}
+                                    onChange={(event) =>
+                                      onUpdateMoment(moment.id, {
+                                        privateNotes: event.target.value,
+                                      })
+                                    }
+                                    className="mt-1 w-full resize-y border border-current/30 bg-transparent p-2 text-xs"
+                                  />
+                                </label>
+                              </details>
+                            </div>
+                          ) : (
+                            <p className="text-sm font-medium">
+                              {moment.title}
+                            </p>
+                          )}
+                          {!editInPlace && moment.description && (
+                            <p
+                              className="mt-1 text-xs leading-relaxed"
+                              style={{ color: theme.muted }}
+                            >
+                              {moment.description}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ),
+                  )}
                 </ol>
               </section>
+              {[
+                {
+                  key: "practicalInfo" as const,
+                  privateKey: "privateVenueNotes" as const,
+                  title: "Infos pratiques",
+                },
+                {
+                  key: "menu" as const,
+                  privateKey: "privateMenuNotes" as const,
+                  title: "Le menu",
+                },
+              ].map(
+                ({ key, privateKey, title }) =>
+                  (editInPlace || draft[key]) && (
+                    <section
+                      key={key}
+                      id={
+                        key === "practicalInfo"
+                          ? "wedding-practical"
+                          : undefined
+                      }
+                      className="wedding-preview-section wedding-preview-info mt-10 border-t border-current/15 pt-7"
+                    >
+                      <h4 className="font-serif text-3xl font-normal tracking-tight">
+                        {title}
+                      </h4>
+                      {editInPlace ? (
+                        <>
+                          <label className="mt-3 block text-xs">
+                            Texte visible par les invités
+                            <textarea
+                              rows={4}
+                              maxLength={2000}
+                              value={draft[key]}
+                              onChange={(event) =>
+                                updateDraft({ [key]: event.target.value })
+                              }
+                              className="mt-1 w-full resize-y border border-current/30 bg-transparent p-2 text-sm"
+                            />
+                          </label>
+                          <details className="mt-3 rounded bg-black/5 p-3">
+                            <summary className="cursor-pointer text-xs font-medium">
+                              + Organisation privée
+                            </summary>
+                            <label className="mt-2 block text-xs">
+                              Notes privées — {title}
+                              <textarea
+                                rows={4}
+                                maxLength={4000}
+                                value={draft[privateKey]}
+                                onChange={(event) =>
+                                  updateDraft({
+                                    [privateKey]: event.target.value,
+                                  })
+                                }
+                                className="mt-1 w-full resize-y border border-current/30 bg-transparent p-2 text-xs"
+                              />
+                            </label>
+                          </details>
+                        </>
+                      ) : (
+                        <p
+                          className="mt-3 whitespace-pre-line text-sm leading-relaxed"
+                          style={{ color: theme.muted }}
+                        >
+                          {draft[key]}
+                        </p>
+                      )}
+                    </section>
+                  ),
+              )}
               {galleryMedia.length > 0 && (
-                <section className="mt-10 border-t border-current/15 pt-7">
+                <section className="wedding-preview-section wedding-preview-gallery mt-10 border-t border-current/15 pt-7">
                   <p
                     className="text-[10px] uppercase tracking-[0.18em]"
                     style={{ color: theme.muted }}
                   >
                     Images & films
                   </p>
-                  <h4 className="mt-2 font-serif text-3xl font-normal tracking-tight">
+                  <h4 className="mt-2 text-4xl font-semibold tracking-[-0.05em] md:text-6xl">
                     Un avant-goût
                   </h4>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
                     {galleryMedia.map((asset) => (
                       <figure
                         key={asset.id}
@@ -950,7 +1349,7 @@ export function WeddingMicrositeEditor({
               )}
               <section
                 id="rsvp-preview"
-                className="mt-10 border-t border-current/15 pt-7"
+                className="wedding-preview-section wedding-preview-rsvp mt-10 border-t border-current/15 pt-7"
               >
                 <p
                   className="text-[10px] uppercase tracking-[0.18em]"
@@ -958,7 +1357,7 @@ export function WeddingMicrositeEditor({
                 >
                   Votre réponse
                 </p>
-                <h4 className="mt-2 font-serif text-3xl font-normal tracking-tight">
+                <h4 className="mt-2 text-4xl font-semibold tracking-[-0.05em] md:text-6xl">
                   Serez-vous des nôtres&nbsp;?
                 </h4>
                 <p className="mt-2 text-xs" style={{ color: theme.muted }}>
@@ -1065,11 +1464,23 @@ export function WeddingMicrositeEditor({
               </section>
             </div>
           </article>
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            Aperçu du rendu ; le mini-site exporté référencera les médias depuis
-            l’origine du portfolio.
-          </p>
         </div>
+        {timelineEditor && (
+          <aside
+            id="wedding-timeline-panel"
+            aria-label="Éditeur de la timeline"
+            className={`${showTimeline ? "block" : "hidden"} order-3 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5 print:block print:border-0 print:p-0`}
+          >
+            <button
+              type="button"
+              onClick={() => setShowTimeline(false)}
+              className={`${smallButtonClassName} mb-4 print:hidden`}
+            >
+              Fermer la timeline
+            </button>
+            {timelineEditor}
+          </aside>
+        )}
       </div>
     </section>
   );
@@ -1079,20 +1490,44 @@ function PreviewFact({
   label,
   value,
   theme,
+  edit,
+  inputType = "text",
+  rawValue,
+  onChange,
 }: {
   label: string;
   value: string;
   theme: (typeof WEDDING_MICROSITE_THEMES)[keyof typeof WEDDING_MICROSITE_THEMES];
+  edit?: boolean;
+  inputType?: "text" | "date" | "time";
+  rawValue?: string;
+  onChange?: (value: string) => void;
 }) {
   return (
-    <div className="rounded-md p-3" style={{ backgroundColor: theme.surface }}>
+    <div
+      className="rounded-xl p-6 md:min-h-32"
+      style={{ backgroundColor: theme.surface }}
+    >
       <span
         className="block text-[9px] uppercase tracking-[0.12em]"
         style={{ color: theme.muted }}
       >
         {label}
       </span>
-      <strong className="mt-1 block text-xs font-medium">{value}</strong>
+      {edit ? (
+        <input
+          aria-label={`Modifier ${label.toLocaleLowerCase("fr-FR")} dans l’aperçu`}
+          type={inputType}
+          value={rawValue ?? ""}
+          maxLength={inputType === "text" ? 160 : undefined}
+          onChange={(event) => onChange?.(event.target.value)}
+          className="mt-1 w-full min-w-0 border-b border-dashed border-current bg-transparent text-xs font-medium outline-none"
+        />
+      ) : (
+        <strong className="mt-3 block text-xl font-semibold tracking-tight md:text-2xl">
+          {value}
+        </strong>
+      )}
     </div>
   );
 }

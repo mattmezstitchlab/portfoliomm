@@ -1,0 +1,564 @@
+/* Accompagnement AIME WEDDING : des services conçus et mis en place au cas par cas. */
+.wedding-services {
+  padding: clamp(5rem, 8vw, 8rem) 0;
+  border-bottom: 1px solid #ddd;
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+.wedding-services__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+.wedding-services__eyebrow {
+  color: #777;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.wedding-services__head h2 {
+  margin-top: 1.2rem;
+  font-size: clamp(3rem, 6vw, 6rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+.wedding-services__head h2 span {
+  color: #858585;
+}
+.wedding-services__head > p {
+  max-width: 420px;
+  color: #707070;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.wedding-services__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wedding-services__card {
+  min-width: 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.wedding-services__card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  background: #dededb;
+}
+.wedding-services__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.4rem, 2vw, 2rem);
+}
+.wedding-services__content h3 {
+  margin: 1.1rem 0 0.6rem;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  font-weight: 600;
+}
+.wedding-services__content > p:not(.wedding-services__eyebrow) {
+  color: #707070;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.wedding-services__content a {
+  margin-top: auto;
+  padding-top: 2.5rem;
+  color: #171816;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.wedding-services__content a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.wedding-services__note {
+  margin-top: 1rem;
+  color: #777;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+@media (max-width: 750px) {
+  .wedding-services__grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .wedding-services__card > img {
+    aspect-ratio: 16/10;
+  }
+}
+
+.collection-page {
+  max-width: 1700px;
+  margin: auto;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.5rem, 4.5vw, 5rem) 7rem;
+  color: #171816;
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+.collection-page__top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #777;
+}
+.collection-page__back {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-decoration: none;
+  color: #171816;
+}
+.collection-page__back:hover {
+  text-decoration: underline;
+}
+.collection-page__hero {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(2rem, 6vw, 7rem);
+  align-items: center;
+  padding: clamp(4rem, 7vw, 7rem) 0;
+}
+.collection-page__eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #777;
+}
+.collection-page__intro h1 {
+  margin: 1rem 0 2rem;
+  font-size: clamp(4rem, 8vw, 8rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+.collection-page__description {
+  max-width: 570px;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.collection-page__service {
+  max-width: 480px;
+  margin-top: 1.5rem;
+  color: #777;
+  line-height: 1.65;
+  font-size: 0.9rem;
+}
+.collection-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.collection-page__primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 1rem 1.4rem;
+  background: #171816;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.collection-page__primary:hover {
+  background: #444;
+}
+.collection-page__secondary {
+  color: #555;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.collection-page__hero-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.collection-page__details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  border-top: 1px solid #ccc;
+  padding: clamp(4rem, 8vw, 8rem) 0;
+}
+.collection-page__details h2,
+.collection-page__example h2,
+.collection-page__end h2 {
+  margin-top: 1.2rem;
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.collection-page__details > div:last-child {
+  max-width: 500px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.collection-page__details > div:last-child p + p {
+  margin-top: 1rem;
+  color: #777;
+  font-size: 0.9rem;
+}
+.collection-page__palette {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+.collection-page__palette span {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #0002;
+  border-radius: 50%;
+}
+.collection-page__detail-image img {
+  width: 100%;
+  max-height: 800px;
+  object-fit: cover;
+}
+.collection-page__detail-image figcaption,
+.collection-page__caption {
+  margin-top: 0.8rem;
+  color: #777;
+  font-size: 0.75rem;
+}
+.collection-page__example {
+  padding: clamp(5rem, 9vw, 9rem) 0;
+}
+.collection-page__example-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.collection-page__example-heading > p {
+  max-width: 420px;
+  color: #777;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.collection-page__example iframe {
+  display: block;
+  width: 100%;
+  height: 700px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+.collection-page__end {
+  border-top: 1px solid #ccc;
+  padding: clamp(4rem, 8vw, 8rem) 0;
+}
+.collection-page__end > p:not(.collection-page__eyebrow) {
+  margin: 1.5rem 0 2rem;
+  color: #777;
+}
+@media (max-width: 700px) {
+  .collection-page__hero,
+  .collection-page__details {
+    grid-template-columns: 1fr;
+  }
+  .collection-page__hero {
+    padding: 3.5rem 0;
+  }
+  .collection-page__hero-image {
+    aspect-ratio: 4/4;
+  }
+  .collection-page__example iframe {
+    height: 600px;
+  }
+}
+
+/* L’image du sur-mesure s’étend jusqu’au bord gauche du viewport. */
+.wedding-custom-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(4rem, 7vw, 8rem);
+  margin-left: -4rem;
+}
+.wedding-custom-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0 24px 24px 0;
+}
+.wedding-custom-hero__content {
+  padding: 2rem 0;
+}
+@media (max-width: 767px) {
+  .wedding-custom-hero {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-left: -1.5rem;
+  }
+  .wedding-custom-hero__content {
+    padding: 3.5rem 0 0 1.5rem;
+  }
+}
+.module-demo-page {
+  max-width: 1300px;
+  margin: auto;
+  padding: 4rem clamp(1.5rem, 5vw, 5rem) 8rem;
+  color: #181818;
+  font-family: "Inter Tight", sans-serif;
+}
+.module-demo-back {
+  font-size: 0.85rem;
+}
+.module-demo-kicker {
+  margin-top: 4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: #777;
+}
+.module-demo-page h1 {
+  margin: 1rem 0;
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.module-demo-lead {
+  max-width: 700px;
+  color: #666;
+  line-height: 1.7;
+}
+.module-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin: 2rem 0;
+}
+.module-demo-actions button {
+  background: #171717;
+  color: #fff;
+  padding: 1rem 1.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.module-demo-actions a {
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+.module-demo-message,
+.module-demo-disclaimer {
+  color: #777;
+  font-size: 0.8rem;
+}
+.module-catalogue {
+  border-top: 1px solid #d7d7d7;
+  margin-top: clamp(5rem, 9vw, 9rem);
+  padding-top: clamp(4rem, 7vw, 7rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(3rem, 6vw, 7rem);
+}
+.module-catalogue__intro h3 {
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  margin: 1.25rem 0 1.5rem;
+  max-width: 10ch;
+}
+.module-catalogue__intro > p:last-child {
+  max-width: 26rem;
+  line-height: 1.75;
+  color: #6c6c6c;
+  font-size: 0.95rem;
+}
+.module-catalogue__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.module-catalogue__links a {
+  position: relative;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.35rem, 2vw, 2rem);
+  text-decoration: none;
+  color: #171717;
+  background: #fff;
+  transition: background 0.2s;
+}
+.module-catalogue__links a:hover {
+  background: #e9e9e7;
+}
+.module-catalogue__links a:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 3px;
+}
+.module-catalogue__number {
+  color: #888;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  margin-bottom: auto;
+}
+.module-catalogue__card-title {
+  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  padding: 1.7rem 1.3rem 0.4rem 0;
+  line-height: 1.2;
+}
+.module-catalogue__description {
+  color: #6c6c6c;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.module-catalogue__arrow {
+  position: absolute;
+  right: 1.5rem;
+  top: 1.25rem;
+  font-size: 1rem;
+}
+@media (max-width: 767px) {
+  .module-catalogue {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .module-catalogue__intro h3 {
+    max-width: none;
+  }
+}
+@media (max-width: 420px) {
+  .module-catalogue__links a {
+    min-height: 165px;
+    padding: 1.2rem;
+  }
+  .module-catalogue__card-title {
+    font-size: 1rem;
+  }
+}
+.orchestration-demo__start {
+  margin: 3rem 0 1rem;
+}
+.orchestration-demo label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #555;
+}
+.orchestration-demo input {
+  border: 1px solid #ccc;
+  background: white;
+  color: #171717;
+  border-radius: 6px;
+  padding: 0.7rem;
+}
+.orchestration-demo__list {
+  display: grid;
+  gap: 0.5rem;
+}
+.orchestration-demo__list article {
+  background: #fff;
+  padding: 1.2rem;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr auto;
+  gap: 1rem;
+  align-items: end;
+}
+.orchestration-demo__time {
+  font-size: 1.2rem;
+  font-weight: 600;
+  align-self: center;
+}
+.orchestration-demo__time span {
+  color: #aaa;
+}
+.orchestration-demo__time small {
+  display: block;
+  font-size: 0.7rem;
+}
+.orchestration-demo__list button {
+  font-size: 0.8rem;
+  padding: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .orchestration-demo__list article {
+    grid-template-columns: 1fr 1fr;
+  }
+  .orchestration-demo__time {
+    grid-column: 1 / -1;
+  }
+}
+.orchestration-demo select {
+  border: 1px solid #ccc;
+  background: white;
+  color: #171717;
+  border-radius: 6px;
+  padding: 0.7rem;
+  min-width: 0;
+}
+.orchestration-demo__list article {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.orchestration-demo__list article .orchestration-demo__time {
+  grid-column: 1 / -1;
+}
+.orchestration-demo__list article button {
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .orchestration-demo__list article {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.module-demo-copy {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #fff;
+}
+.module-demo-copy label {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+.module-demo-copy select {
+  border: 1px solid #bbb;
+  padding: 0.75rem;
+  background: #fff;
+}
+.module-demo-copy button {
+  border: 1px solid #222;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.module-demo-copy p {
+  width: 100%;
+  color: #666;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

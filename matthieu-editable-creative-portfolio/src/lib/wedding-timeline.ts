@@ -12,7 +12,14 @@ export type WeddingMoment = {
   enabled: boolean;
   optional: boolean;
   anchor?: boolean;
+  visibleToGuests?: boolean;
+  privateNotes?: string;
 };
+
+/** Legacy projects keep their existing visibility: preparations were private. */
+export function isWeddingMomentPublic(moment: WeddingMoment): boolean {
+  return moment.visibleToGuests ?? moment.section !== "préparatifs";
+}
 
 export type WeddingPlan = {
   coupleNames: string;
@@ -287,6 +294,12 @@ function normalizeMoment(value: unknown, index: number): WeddingMoment | null {
     durationMinutes: normalizeDuration(value["durationMinutes"]),
     enabled: value["anchor"] === true || value["enabled"] !== false,
     optional: value["optional"] === true,
+    ...(typeof value["visibleToGuests"] === "boolean"
+      ? { visibleToGuests: value["visibleToGuests"] }
+      : {}),
+    ...(typeof value["privateNotes"] === "string"
+      ? { privateNotes: value["privateNotes"].slice(0, 4000) }
+      : {}),
     ...(value["anchor"] === true ? { anchor: true } : {}),
   };
 }

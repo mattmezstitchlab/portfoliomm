@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildWeddingMicrositeHtml,
+  buildWeddingInvitationHtml,
   buildWeddingRsvpMailto,
   createDefaultWeddingMicrositeDraft,
   createWeddingMicrositeProject,
@@ -16,23 +17,110 @@ import {
 import { createDefaultWeddingPlan } from "@/lib/wedding-timeline";
 
 describe("mini-site de mariage", () => {
-  it("propose 34 images et 3 vidéos locales avec provenance", () => {
+  it("garde Minimaliste cohérent et masque les liens vers les sections absentes", () => {
+    const plan = createDefaultWeddingPlan();
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.collectionStyle = "minimaliste";
+    draft.invitationAppearance.fontStyle = "moderne";
+    draft.practicalInfo = "";
+    const html = buildWeddingMicrositeHtml(plan, draft);
+    expect(html).toContain('class="collection-minimaliste"');
+    expect(html).not.toContain('href="#practical"');
+    expect(html).toContain('href="#schedule-heading"');
+    expect(html).toContain('href="#rsvp"');
+    expect(buildWeddingInvitationHtml(plan, draft)).toContain("Inter Tight");
+    draft.practicalInfo = "Accès par le jardin";
+    const withInfo = buildWeddingMicrositeHtml(plan, draft);
+    expect(withInfo).toContain('href="#practical"');
+    expect(withInfo).toContain('id="practical"');
+  });
+
+  it("exporte l’écran de bienvenue sur tablette et un lien RSVP interne", () => {
+    const plan = createDefaultWeddingPlan();
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.introduction = "Bienvenue à notre mariage";
+    draft.story = "Nous avons hâte de vous retrouver.";
+    const html = buildWeddingMicrositeHtml(plan, draft);
+    expect(html).toContain("invitation-tabletop.jpg");
+    expect(html).toContain("Bienvenue à notre mariage");
+    expect(html).toContain("Nous avons hâte de vous retrouver.");
+    expect(html).toContain('href="#rsvp"');
+    expect(html).toContain('id="rsvp"');
+  });
+
+  it("préserve les notes privées dans le projet sans les exporter aux invités", () => {
+    const plan = createDefaultWeddingPlan();
+    const moment = plan.moments.find((item) => item.id === "ceremony")!;
+    moment.privateNotes = "Secret du photographe";
+    const hidden = plan.moments.find((item) => item.id === "cocktail")!;
+    hidden.visibleToGuests = false;
+    hidden.title = "Cocktail strictement privé";
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.privateMenuNotes = "Secret du traiteur";
+    draft.privateVenueNotes = "Code privé du portail";
+    draft.menu = "Un dîner partagé";
+    draft.practicalInfo = "Stationnement sur place";
+    const project = createWeddingMicrositeProject(plan, draft);
+    const restored = parseWeddingMicrositeProject(JSON.stringify(project));
+    expect(
+      restored.plan.moments.find((item) => item.id === "ceremony")
+        ?.privateNotes,
+    ).toBe("Secret du photographe");
+    expect(restored.draft.privateMenuNotes).toBe("Secret du traiteur");
+    const html = buildWeddingMicrositeHtml(restored.plan, restored.draft);
+    expect(html).toContain("Un dîner partagé");
+    expect(html).toContain("Stationnement sur place");
+    for (const secret of [
+      "Secret du photographe",
+      "Secret du traiteur",
+      "Code privé du portail",
+      "Cocktail strictement privé",
+    ])
+      expect(html).not.toContain(secret);
+    const invitation = buildWeddingInvitationHtml(
+      restored.plan,
+      restored.draft,
+    );
+    expect(invitation).not.toContain("Secret du traiteur");
+    expect(invitation).not.toContain("Secret du photographe");
+  });
+
+  it("permet de rendre public un moment de préparatifs et échappe le faire-part", () => {
+    const plan = createDefaultWeddingPlan();
+    const preparation = plan.moments.find(
+      (item) => item.section === "préparatifs",
+    )!;
+    preparation.visibleToGuests = true;
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.invitationText = '<script>alert("x")</script>';
+    expect(buildWeddingMicrositeHtml(plan, draft)).toContain(
+      preparation.title.replace("&", "&amp;"),
+    );
+    const html = buildWeddingInvitationHtml(plan, draft);
+    expect(html).not.toContain('<script>alert("x")</script>');
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  it("propose les images d’inspiration et les médias locaux avec provenance", () => {
     const repositories = new Set(
       WEDDING_MEDIA_LIBRARY.map((asset) => asset.sourceRepo),
     );
 
     expect(
       WEDDING_MEDIA_LIBRARY.filter((asset) => asset.kind === "image"),
-    ).toHaveLength(34);
+    ).toHaveLength(52);
     expect(
       WEDDING_MEDIA_LIBRARY.filter((asset) => asset.kind === "video"),
     ).toHaveLength(3);
-    expect(repositories.size).toBe(4);
+    expect(repositories.size).toBe(5);
     expect(
       WEDDING_MEDIA_LIBRARY.every(
         (asset) =>
-          asset.url.startsWith("/wedding-media/") &&
-          asset.sourceUrl.startsWith("https://github.com/") &&
+          (asset.sourceRepo === "Visuels fournis · inspiration"
+            ? asset.url.startsWith("/media-inspiration/") &&
+              asset.sourceUrl === asset.url
+            : asset.url.startsWith("/wedding-media/") &&
+              asset.sourceUrl.startsWith("https://github.com/")) &&
           asset.sourcePath.length > 0,
       ),
     ).toBe(true);
@@ -52,6 +140,51 @@ describe("mini-site de mariage", () => {
     expect(draft.galleryMediaIds).toEqual([...DEFAULT_WEDDING_GALLERY_IDS]);
     expect(draft.rsvpEmail).toBe("");
     expect(draft.customMedia).toEqual([]);
+  });
+
+  it("conserve les styles et les applique au faire-part imprimable", () => {
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.invitationAppearance = {
+      envelopeStyle: "diamant",
+      sealStyle: "botanique",
+      fontStyle: "moderne",
+      paperStyle: "kraft",
+      designStyle: "editorial",
+    };
+    const restored = parseWeddingMicrositeProject(
+      JSON.stringify(
+        createWeddingMicrositeProject(createDefaultWeddingPlan(), draft),
+      ),
+    );
+    expect(restored.draft.invitationAppearance).toEqual(
+      draft.invitationAppearance,
+    );
+    const html = buildWeddingInvitationHtml(restored.plan, restored.draft);
+    expect(html).toContain("background:#e0d0b6");
+    expect(html).toContain("font-family:Arial, sans-serif");
+    expect(html).toContain("text-align:left");
+    expect(
+      normalizeWeddingMicrositeDraft({
+        invitationAppearance: { fontStyle: "unsafe; background:red" },
+      }).invitationAppearance.fontStyle,
+    ).toBe("classique");
+  });
+
+  it("conserve la couleur d’enveloppe dans le projet et rejette les valeurs non sûres", () => {
+    const draft = createDefaultWeddingMicrositeDraft();
+    draft.envelopeColor = "#aabbcc";
+    const project = createWeddingMicrositeProject(
+      createDefaultWeddingPlan(),
+      draft,
+    );
+    expect(
+      parseWeddingMicrositeProject(JSON.stringify(project)).draft.envelopeColor,
+    ).toBe("#aabbcc");
+    expect(
+      normalizeWeddingMicrositeDraft({
+        envelopeColor: "red; background:url(unsafe)",
+      }).envelopeColor,
+    ).toBe("#d5cbbb");
   });
 
   it("n’accepte que des URL HTTPS directes et reconnaît les formats vidéo", () => {

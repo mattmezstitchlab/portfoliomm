@@ -155,3 +155,1300 @@
     color: var(--color-foreground);
   }
 }
+
+/* Entrée de l'atelier mariage : l'enveloppe laisse place au faire-part. */
+.wedding-opening {
+  min-height: 100svh;
+  background: radial-gradient(
+    ellipse at 50% 47%,
+    #360a15 0%,
+    #1b0309 68%,
+    #150107 100%
+  );
+  color: #f4e8d4;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  overflow: hidden;
+}
+.wedding-opening__inner {
+  width: 100%;
+  min-height: calc(100svh - 4rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.wedding-opening__intro {
+  text-align: center;
+  margin-bottom: clamp(3rem, 9vh, 6rem);
+}
+.wedding-opening__intro p,
+.wedding-card__eyebrow {
+  font:
+    600 0.6rem/1.5 Georgia,
+    serif;
+  letter-spacing: 0.24em;
+}
+.wedding-opening__intro h1 {
+  margin: 0.8rem 0 0.35rem;
+  font:
+    italic clamp(1.5rem, 3vw, 2.4rem)/1.2 Georgia,
+    serif;
+  font-weight: normal;
+}
+.wedding-opening__intro span,
+.wedding-opening__footer {
+  font:
+    italic 0.9rem Georgia,
+    serif;
+  color: #d0b5ad;
+}
+.wedding-opening__footer {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  text-align: center;
+}
+.wedding-envelope {
+  position: relative;
+  display: block;
+  width: min(82vw, 570px);
+  aspect-ratio: 1.52;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  filter: drop-shadow(0 24px 30px #0008);
+  transition: transform 0.35s ease;
+}
+.wedding-envelope:hover {
+  transform: translateY(-6px);
+}
+.wedding-envelope:focus-visible,
+.wedding-opening__continue:focus-visible {
+  outline: 2px solid #f8e5c4;
+  outline-offset: 8px;
+}
+.wedding-envelope__back,
+.wedding-envelope__flap,
+.wedding-envelope__fold {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 3px;
+}
+.wedding-envelope__back {
+  background: linear-gradient(145deg, #661d31, #3c0919);
+}
+.wedding-envelope__flap {
+  background: linear-gradient(150deg, #78283b, #561021);
+  clip-path: polygon(0 0, 100% 0, 50% 67%);
+  filter: drop-shadow(0 4px 3px #27020a);
+}
+.wedding-envelope__fold {
+  background: linear-gradient(155deg, #661a30, #4a0e20);
+  clip-path: polygon(0 15%, 50% 68%, 100% 15%, 100% 100%, 0 100%);
+}
+.wedding-envelope__seal,
+.wedding-reveal__pocket span {
+  position: absolute;
+  left: 50%;
+  top: 67%;
+  transform: translate(-50%, -50%);
+  width: clamp(48px, 9vw, 75px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 45%;
+  background: radial-gradient(circle at 35% 25%, #bba17c, #715238);
+  border: 4px double #59432e;
+  color: #42291f;
+  font:
+    italic clamp(0.9rem, 2vw, 1.3rem) Georgia,
+    serif;
+  box-shadow: 0 3px 8px #21050a99;
+}
+.wedding-reveal {
+  width: min(86vw, 510px);
+  position: relative;
+  padding-bottom: clamp(55px, 12vw, 115px);
+  animation: wedding-card-arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.wedding-card {
+  position: relative;
+  background: #f2e6cc;
+  color: #4a1920;
+  padding: clamp(12px, 3vw, 23px);
+  border-radius: 9px;
+  box-shadow: 0 18px 45px #0006;
+  background-image: radial-gradient(#9c805833 0.8px, transparent 0.8px);
+  background-size: 7px 7px;
+}
+.wedding-card__border {
+  min-height: 480px;
+  border: 1px solid #b7a27b;
+  outline: 1px solid #cbb998;
+  outline-offset: -8px;
+  background: #f2e6cc;
+  text-align: center;
+  padding: clamp(30px, 6vw, 52px) 22px 92px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.wedding-card__eyebrow {
+  color: #79534e;
+}
+.wedding-card__ornament {
+  margin: 1.3rem 0 0.4rem;
+  font:
+    1.2rem Georgia,
+    serif;
+  color: #b39a70;
+}
+.wedding-card h1 {
+  font:
+    italic clamp(2.5rem, 6vw, 4.6rem)/1.05 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  outline: none;
+  margin: 1rem 0;
+}
+.wedding-card__message {
+  font:
+    italic 1rem/1.6 Georgia,
+    serif;
+  white-space: pre-line;
+  max-width: 310px;
+}
+.wedding-card__divider {
+  margin: 1.4rem 0;
+  color: #ad9670;
+  font-size: 0.6rem;
+}
+.wedding-card__date,
+.wedding-card__venue {
+  font:
+    600 0.75rem/1.5 Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.wedding-card__detail,
+.wedding-card__closing {
+  font:
+    italic 0.95rem/1.5 Georgia,
+    serif;
+  margin: 0.75rem 0;
+}
+.wedding-card__venue {
+  margin-top: 0.5rem;
+}
+.wedding-card__closing {
+  margin-top: 1.4rem;
+  color: #86645b;
+}
+.wedding-reveal__pocket {
+  position: absolute;
+  bottom: 0;
+  left: -2%;
+  width: 104%;
+  height: clamp(100px, 24vw, 190px);
+  background: linear-gradient(145deg, #701f34, #450b1d);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 4px 4px;
+}
+.wedding-reveal__pocket span {
+  top: 55%;
+}
+.wedding-opening__continue {
+  margin: 1.8rem 0 0.5rem;
+  border: 1px solid #cbb0a5;
+  border-radius: 999px;
+  padding: 0.9rem 1.5rem;
+  color: #f7e9d9;
+  background: transparent;
+  font:
+    500 0.8rem system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.wedding-opening__continue:hover {
+  background: #f7e9d9;
+  color: #340b16;
+}
+@keyframes wedding-card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(55px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-height: 740px) {
+  .wedding-opening.is-open {
+    place-items: start center;
+    overflow: visible;
+  }
+  .wedding-opening.is-open .wedding-opening__inner {
+    justify-content: flex-start;
+  }
+  .wedding-card__border {
+    min-height: 0;
+    padding-top: 28px;
+    padding-bottom: 80px;
+  }
+  .wedding-card__ornament {
+    margin: 0.5rem 0;
+  }
+  .wedding-card h1 {
+    margin: 0.4rem 0;
+  }
+  .wedding-card__divider {
+    margin: 0.7rem 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wedding-envelope,
+  .wedding-opening__continue {
+    transition: none;
+  }
+  .wedding-reveal {
+    animation: none;
+  }
+}
+
+/* Une entrée claire, discrète et personnalisable. */
+.wedding-opening {
+  background: #fff;
+  color: #282622;
+}
+.wedding-opening__intro span,
+.wedding-opening__footer {
+  color: #77716a;
+}
+.wedding-envelope {
+  filter: drop-shadow(0 18px 24px #51493d25);
+}
+.wedding-envelope__back {
+  background: color-mix(in srgb, var(--envelope-color), #4e493f 12%);
+}
+.wedding-envelope__flap {
+  background: color-mix(in srgb, var(--envelope-color), white 22%);
+  filter: drop-shadow(0 3px 3px #625c5030);
+}
+.wedding-envelope__fold {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--envelope-color), white 13%),
+    var(--envelope-color)
+  );
+}
+.wedding-envelope__seal,
+.wedding-reveal__pocket span {
+  background: #f4f1eb;
+  border: 3px double #a69d8e;
+  color: #625b50;
+  box-shadow: 0 3px 8px #655a4b33;
+}
+.wedding-reveal__pocket {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--envelope-color), white 13%),
+    var(--envelope-color)
+  );
+}
+.wedding-card {
+  background: #fbfaf7;
+  color: #35332f;
+  background-image: none;
+  border-radius: 2px;
+  box-shadow: 0 15px 40px #4b463a20;
+}
+.wedding-card__border {
+  background: #fbfaf7;
+  border-color: #d6d1c8;
+  outline: 0;
+}
+.wedding-card__eyebrow,
+.wedding-card__ornament,
+.wedding-card__divider,
+.wedding-card__closing {
+  color: #817a70;
+}
+.wedding-opening__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.wedding-opening__continue,
+.wedding-opening__edit {
+  margin: 0;
+  border: 1px solid #333;
+  border-radius: 999px;
+  padding: 0.8rem 1.25rem;
+  background: #292824;
+  color: white;
+  font:
+    500 0.8rem system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.wedding-opening__edit {
+  background: white;
+  color: #292824;
+}
+.wedding-opening__edit:hover,
+.wedding-opening__continue:hover {
+  background: #eeeae3;
+  color: #292824;
+}
+.wedding-envelope:focus-visible,
+.wedding-opening__continue:focus-visible,
+.wedding-opening__edit:focus-visible,
+.wedding-opening__back:focus-visible {
+  outline: 2px solid #292824;
+  outline-offset: 4px;
+}
+.wedding-opening__inner {
+  gap: 1.5rem;
+}
+.wedding-opening__intro {
+  margin-bottom: clamp(1rem, 4vh, 3rem);
+}
+.wedding-opening__controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  border: 1px solid #e2ded8;
+  border-radius: 8px;
+  padding: 1rem;
+  max-width: 480px;
+}
+.wedding-opening__controls legend {
+  padding: 0 0.4rem;
+  font:
+    600 0.7rem system-ui,
+    sans-serif;
+}
+.wedding-opening__controls label,
+.wedding-card__fields label,
+.wedding-card__edit-label {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+  font:
+    500 0.7rem system-ui,
+    sans-serif;
+}
+.wedding-opening__controls input:not([type="color"]),
+.wedding-card__fields input,
+.wedding-card__edit-label textarea,
+.wedding-card h1 input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cfc9bf;
+  border-radius: 4px;
+  background: white;
+  color: #282622;
+  padding: 0.55rem;
+  font: inherit;
+}
+.wedding-opening__controls input[type="color"] {
+  width: 48px;
+  height: 36px;
+  border: 1px solid #cfc9bf;
+  padding: 2px;
+  background: white;
+  cursor: pointer;
+}
+.wedding-opening__controls p {
+  flex-basis: 100%;
+  font:
+    0.7rem system-ui,
+    sans-serif;
+  color: #77716a;
+  text-align: center;
+  margin: 0;
+}
+.wedding-card h1 input {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  font-size: clamp(1.7rem, 4vw, 3rem);
+}
+.wedding-card__edit-label {
+  width: 100%;
+  max-width: 320px;
+}
+.wedding-card__edit-label textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.wedding-card__fields {
+  width: 100%;
+  max-width: 320px;
+  display: grid;
+  gap: 0.7rem;
+}
+.wedding-opening__back {
+  border: 0;
+  background: none;
+  color: #665f56;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font:
+    0.75rem system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.wedding-opening__status {
+  color: #77716a;
+  text-align: center;
+  font:
+    0.7rem system-ui,
+    sans-serif;
+  max-width: 28rem;
+  line-height: 1.5;
+}
+.wedding-opening__status[role="alert"] {
+  color: #a12b28;
+}
+.wedding-opening.is-open .wedding-opening__inner {
+  justify-content: flex-start;
+}
+
+/* Variantes du faire-part et de son enveloppe. */
+.wedding-opening__controls select {
+  min-width: 130px;
+  max-width: 100%;
+  border: 1px solid #cfc9bf;
+  border-radius: 4px;
+  background: #fff;
+  color: #292824;
+  padding: 0.55rem;
+  font: inherit;
+}
+.envelope-portefeuille .wedding-envelope__flap {
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 70%, 0 45%);
+}
+.envelope-portefeuille .wedding-envelope__fold {
+  clip-path: polygon(0 40%, 50% 70%, 100% 40%, 100% 100%, 0 100%);
+}
+.envelope-diamant .wedding-envelope__flap {
+  clip-path: polygon(0 0, 100% 0, 50% 52%);
+}
+.envelope-diamant .wedding-envelope__fold {
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 50% 52%, 0 100%);
+}
+.envelope-diamant .wedding-envelope__seal {
+  top: 52%;
+}
+.seal-sans .wedding-envelope__seal,
+.seal-sans .wedding-reveal__pocket span {
+  display: none;
+}
+.seal-botanique .wedding-envelope__seal,
+.seal-botanique .wedding-reveal__pocket span {
+  font-size: 2rem;
+  color: #6c7861;
+}
+.seal-coeur .wedding-envelope__seal,
+.seal-coeur .wedding-reveal__pocket span {
+  font-size: 1.8rem;
+  color: #9d7770;
+}
+.paper-ivoire .wedding-card,
+.paper-ivoire .wedding-card__border {
+  background-color: #f5f1e8;
+}
+.paper-blanc .wedding-card,
+.paper-blanc .wedding-card__border {
+  background-color: #fff;
+}
+.paper-kraft .wedding-card,
+.paper-kraft .wedding-card__border {
+  background-color: #e0d0b6;
+}
+.paper-kraft .wedding-card {
+  background-image: radial-gradient(#826a4a26 0.8px, transparent 0.8px);
+  background-size: 5px 5px;
+}
+.design-minimal .wedding-card__border {
+  border-color: transparent;
+}
+.design-minimal .wedding-card__ornament {
+  visibility: hidden;
+}
+.design-editorial .wedding-card__border {
+  align-items: flex-start;
+  text-align: left;
+  border: 0;
+  border-left: 2px solid #9c9486;
+  padding-left: clamp(25px, 5vw, 48px);
+}
+.font-classique .wedding-card h1 {
+  font-family: Georgia, serif;
+}
+.font-moderne .wedding-card h1 {
+  font-family: Arial, sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.font-manuscrite .wedding-card h1 {
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.font-moderne .wedding-card {
+  font-family: Arial, sans-serif;
+}
+.font-manuscrite .wedding-card__message {
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: 1.2rem;
+}
+.font-moderne .wedding-opening__intro h1,
+.font-moderne .wedding-envelope__seal,
+.font-moderne .wedding-reveal__pocket span {
+  font-family: Arial, sans-serif;
+  font-style: normal;
+}
+.font-manuscrite .wedding-opening__intro h1,
+.font-manuscrite .wedding-envelope__seal,
+.font-manuscrite .wedding-reveal__pocket span {
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+}
+
+/* La première page de l'invitation dans son écrin de tablette. */
+.wedding-tabletop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(34rem, 75vw, 60rem);
+  padding: clamp(1.5rem, 7vw, 7rem) clamp(0.6rem, 6vw, 6rem);
+  background: #eee8df url("/wedding-media/invitation-tabletop.jpg") center /
+    cover no-repeat;
+}
+.wedding-tablet {
+  position: relative;
+  width: min(100%, 1100px);
+  padding: clamp(10px, 1.5vw, 21px);
+  border: 2px solid #4b4945;
+  border-radius: clamp(24px, 3vw, 42px);
+  background: linear-gradient(140deg, #171717, #050505 55%, #252525);
+  box-shadow:
+    0 4px 0 #716b62,
+    0 18px 42px #40362c55,
+    0 0 0 8px #ebe5da80;
+}
+.wedding-tablet__camera {
+  position: absolute;
+  left: clamp(3px, 0.5vw, 7px);
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #424744;
+  box-shadow: 0 0 0 1px #151515;
+}
+.wedding-tablet__screen {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(390px, 55vw, 720px);
+  border-radius: clamp(14px, 1.8vw, 26px);
+  padding: clamp(28px, 4.5vw, 68px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.wedding-tablet__corner {
+  position: absolute;
+  color: #ada89d;
+  font:
+    clamp(32px, 5vw, 70px)/1 Georgia,
+    serif;
+  opacity: 0.68;
+  pointer-events: none;
+}
+.wedding-tablet__corner--tl {
+  top: 15px;
+  left: 20px;
+  transform: rotate(-45deg);
+}
+.wedding-tablet__corner--tr {
+  top: 15px;
+  right: 20px;
+  transform: scaleX(-1) rotate(-45deg);
+}
+.wedding-tablet__corner--bl {
+  bottom: 15px;
+  left: 20px;
+  transform: scaleY(-1) rotate(-45deg);
+}
+.wedding-tablet__corner--br {
+  bottom: 15px;
+  right: 20px;
+  transform: rotate(135deg);
+}
+.wedding-tablet__monogram {
+  max-width: 75%;
+  font:
+    italic clamp(1rem, 2vw, 1.6rem) Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  color: inherit;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.wedding-tablet__content {
+  width: min(100%, 640px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+}
+.wedding-tablet__eyebrow {
+  font:
+    500 clamp(0.6rem, 1vw, 0.75rem) Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+.wedding-tablet__title {
+  margin: clamp(0.8rem, 2vw, 1.5rem) 0 0;
+  max-width: 100%;
+  font:
+    400 clamp(1.8rem, 4vw, 3.6rem)/1.08 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.wedding-tablet__ornament {
+  margin: clamp(1rem, 2.5vw, 2rem) 0;
+  color: inherit;
+  opacity: 0.45;
+  font:
+    0.8rem Georgia,
+    serif;
+}
+.wedding-tablet__message {
+  max-width: 460px;
+  white-space: pre-line;
+  font:
+    400 clamp(0.75rem, 1.1vw, 0.9rem)/1.7 system-ui,
+    sans-serif;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.wedding-tablet__date {
+  margin: 1.2rem 0 0;
+  font:
+    500 0.7rem/1.5 Georgia,
+    serif;
+  letter-spacing: 0.07em;
+  opacity: 0.75;
+}
+.wedding-tablet__rsvp {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  color: inherit;
+  font:
+    500 0.75rem Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.wedding-tablet input,
+.wedding-tablet textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.3rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed currentColor;
+  font: inherit;
+  text-align: center;
+  outline-offset: 4px;
+  resize: vertical;
+}
+.wedding-feature-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.wedding-feature-image img {
+  display: block;
+  width: 100%;
+  max-height: 550px;
+  object-fit: cover;
+}
+.wedding-feature-image button {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  background: #fff;
+  color: #222;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+@media (max-width: 600px) {
+  .wedding-tabletop {
+    min-height: 0;
+    padding: 2rem 0.65rem;
+  }
+  .wedding-tablet__screen {
+    padding: 24px 30px;
+    min-height: 430px;
+  }
+  .wedding-tablet__content {
+    padding: 2rem 0;
+  }
+  .wedding-tablet__corner {
+    font-size: 29px;
+  }
+  .wedding-tablet__corner--tl,
+  .wedding-tablet__corner--bl {
+    left: 8px;
+  }
+  .wedding-tablet__corner--tr,
+  .wedding-tablet__corner--br {
+    right: 8px;
+  }
+}
+.wedding-collection-offer {
+  width: min(100%, 720px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #e5e0d8;
+  border-radius: 12px;
+  background: #faf8f3;
+  padding: 1rem 1.2rem;
+  color: #292824;
+  font:
+    0.8rem/1.5 system-ui,
+    sans-serif;
+}
+.wedding-collection-offer strong {
+  font-size: 0.9rem;
+}
+.wedding-collection-offer p {
+  margin: 0.35rem 0 0;
+  max-width: 420px;
+  color: #605b53;
+}
+.wedding-collection-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.wedding-collection-offer button {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #292824;
+  border-radius: 999px;
+  background: #292824;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wedding-collection-offer button + button {
+  background: transparent;
+  color: #292824;
+}
+.wedding-collection-offer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .wedding-collection-offer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* Collection styling affects only the presentation, never the couple's content. */
+.collection-mediterranee .wedding-tabletop {
+  background: var(--wedding-page, #f7f4ee);
+  padding: clamp(2rem, 7vw, 7rem);
+}
+.collection-mediterranee .wedding-tablet {
+  border: 1px solid #c7b59b;
+  border-radius: 48% 48% 4px 4px;
+  padding: 0;
+  background: #fffdf8;
+  box-shadow: none;
+  max-width: 780px;
+  overflow: hidden;
+}
+.collection-mediterranee .wedding-tablet__camera,
+.collection-mediterranee .wedding-tablet__corner {
+  display: none;
+}
+.collection-mediterranee .wedding-tablet__screen {
+  border-radius: 0;
+  min-height: 630px;
+  padding-top: 6rem;
+}
+.collection-mediterranee .wedding-tablet__title {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+.collection-jardin .wedding-tabletop {
+  background: var(--wedding-page, #f1f4ef);
+  padding: clamp(2rem, 7vw, 7rem);
+}
+.collection-jardin .wedding-tablet {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  max-width: 900px;
+  padding: 0;
+}
+.collection-jardin .wedding-tablet__camera {
+  display: none;
+}
+.collection-jardin .wedding-tablet__screen {
+  border: 1px solid #acbba7;
+  border-radius: 0;
+  outline: 1px solid #cbd6c6;
+  outline-offset: -14px;
+  min-height: 620px;
+}
+.collection-jardin .wedding-tablet__corner {
+  color: #778c72;
+  font-size: clamp(45px, 7vw, 90px);
+}
+.collection-contemporain .wedding-tabletop {
+  background: var(--wedding-page, #f1f4fb);
+  padding: clamp(1rem, 4vw, 4rem);
+}
+.collection-contemporain .wedding-tablet {
+  width: 100%;
+  max-width: 1300px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.collection-contemporain .wedding-tablet__camera,
+.collection-contemporain .wedding-tablet__corner,
+.collection-contemporain .wedding-tablet__ornament {
+  display: none;
+}
+.collection-contemporain .wedding-tablet__screen {
+  align-items: flex-start;
+  text-align: left;
+  border-radius: 0;
+  min-height: 580px;
+  padding: clamp(2rem, 7vw, 7rem);
+  border-left: 10px solid var(--wedding-accent, #2e50bc);
+}
+.collection-contemporain .wedding-tablet__content {
+  align-items: flex-start;
+}
+.collection-contemporain .wedding-tablet__title {
+  font-family: system-ui, sans-serif;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 650;
+  line-height: 0.95;
+}
+.collection-contemporain .wedding-tablet__monogram,
+.collection-contemporain .wedding-tablet__date,
+.collection-contemporain .wedding-tablet__rsvp {
+  font-family: system-ui, sans-serif;
+  font-style: normal;
+}
+
+/* Same compact portfolio grid for collections and bespoke projects. */
+.wedding-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0.5rem;
+  align-items: start;
+}
+.wedding-project-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+.wedding-project-card__image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.wedding-project-card__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s;
+}
+.wedding-project-card__photo--top {
+  object-position: top center;
+}
+.wedding-project-card:hover .wedding-project-card__photo {
+  transform: scale(1.035);
+}
+.wedding-project-card__caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+}
+.wedding-project-card__caption > div {
+  min-width: 0;
+}
+.wedding-project-card__caption h3,
+.wedding-project-card__caption h4 {
+  font-size: clamp(0.95rem, 2vw, 1.25rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wedding-project-card__caption p {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.wedding-project-card__action {
+  flex: none;
+}
+@media (min-width: 768px) {
+  .wedding-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wedding-project-card__photo {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .wedding-card-grid--collections {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Minimaliste : même sans-sérif que l’accueil, sans cadre d’appareil. */
+.collection-minimaliste {
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+.wedding-minimal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem clamp(1.5rem, 6vw, 6rem);
+  border-bottom: 1px solid #e3e3e3;
+  font:
+    500 0.75rem "Inter Tight",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+.wedding-minimal-nav div {
+  display: flex;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+}
+.wedding-minimal-nav a:hover {
+  text-decoration: underline;
+}
+.collection-minimaliste .wedding-tabletop {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: var(--wedding-page, #fff);
+}
+.collection-minimaliste .wedding-tablet {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.collection-minimaliste .wedding-tablet__camera,
+.collection-minimaliste .wedding-tablet__corner,
+.collection-minimaliste .wedding-tablet__ornament {
+  display: none;
+}
+.collection-minimaliste .wedding-tablet__screen {
+  min-height: 0;
+  border-radius: 0;
+  align-items: flex-start;
+  text-align: left;
+  padding: clamp(3rem, 7vw, 7rem) clamp(1.5rem, 6vw, 6rem) 2rem;
+}
+.collection-minimaliste .wedding-tablet__monogram {
+  max-width: 100%;
+  font:
+    600 clamp(3rem, 8vw, 7rem)/0.95 "Inter Tight",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.06em;
+  opacity: 1;
+}
+.collection-minimaliste .wedding-tablet__content {
+  width: 100%;
+  max-width: 760px;
+  align-items: flex-start;
+  padding: 2rem 0;
+}
+.collection-minimaliste .wedding-tablet__eyebrow,
+.collection-minimaliste .wedding-tablet__date,
+.collection-minimaliste .wedding-tablet__rsvp {
+  font:
+    500 0.75rem/1.5 "Inter Tight",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+.collection-minimaliste .wedding-tablet__title {
+  font:
+    500 clamp(1.6rem, 3vw, 2.5rem)/1.1 "Inter Tight",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.collection-minimaliste .wedding-tablet__message {
+  max-width: 550px;
+  font-family: "Inter Tight", system-ui, sans-serif;
+}
+.collection-minimaliste .wedding-feature-image img {
+  border-radius: 0;
+}
+.collection-minimaliste h4 {
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+/* Minimaliste : même langage éditorial de la couverture au RSVP. */
+.collection-minimaliste .wedding-preview-body {
+  max-width: none;
+  padding-top: 0;
+}
+.collection-minimaliste .wedding-feature-image {
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+}
+.collection-minimaliste .wedding-feature-image img {
+  width: 100%;
+  height: clamp(280px, 48vw, 720px);
+  max-height: none;
+  object-fit: cover;
+}
+.collection-minimaliste .wedding-preview-facts {
+  max-width: 1304px;
+  margin: 3rem auto 0;
+}
+.collection-minimaliste .wedding-preview-facts > div {
+  min-height: 0;
+  border-radius: 0;
+  border-top: 1px solid #ddd;
+  padding: 1rem 0;
+}
+.collection-minimaliste .wedding-preview-section {
+  max-width: 1304px;
+  margin: clamp(4rem, 8vw, 8rem) auto 0;
+  padding-top: 2rem;
+}
+.collection-minimaliste .wedding-preview-section h4 {
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.collection-minimaliste .wedding-preview-schedule {
+  max-width: 850px;
+  margin: 3rem auto 0;
+}
+.collection-minimaliste .wedding-preview-schedule > li {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding: 1.5rem 0;
+}
+.collection-minimaliste .wedding-preview-gallery figure {
+  border: 1px solid #eee;
+  border-radius: 0;
+}
+.collection-minimaliste .wedding-preview-rsvp form {
+  max-width: 680px;
+}
+.collection-minimaliste .wedding-preview-rsvp input[type="text"],
+.collection-minimaliste .wedding-preview-rsvp select,
+.collection-minimaliste .wedding-preview-rsvp textarea,
+.collection-minimaliste .wedding-preview-rsvp button {
+  border-radius: 0;
+}
+@media (min-width: 768px) {
+  .collection-minimaliste .wedding-feature-image {
+    margin-left: -3rem;
+    margin-right: -3rem;
+  }
+}
+@media (max-width: 600px) {
+  .collection-minimaliste .wedding-tablet__screen {
+    min-height: 0;
+    padding: 3rem 1.5rem 2rem;
+  }
+  .collection-minimaliste .wedding-tablet__content {
+    padding: 1.5rem 0;
+  }
+  .collection-minimaliste .wedding-preview-schedule > li {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .wedding-minimal-nav {
+    align-items: flex-start;
+  }
+  .wedding-minimal-nav div {
+    gap: 0.75rem;
+  }
+}
+.wedding-opening.collection-minimaliste.font-moderne .wedding-card,
+.wedding-opening.collection-minimaliste.font-moderne .wedding-card h1,
+.wedding-opening.collection-minimaliste.font-moderne
+  .wedding-opening__intro
+  h1 {
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+.wedding-opening.collection-minimaliste.design-minimal .wedding-card__divider {
+  visibility: hidden;
+}
+
+/* Les univers se poursuivent dans le programme, les informations et le RSVP. */
+.collection-mediterranee .wedding-feature-image img {
+  border-radius: 46% 46% 2px 2px;
+}
+.collection-mediterranee .wedding-preview-facts > div {
+  border-radius: 0;
+  border-top: 1px solid var(--wedding-accent);
+}
+.collection-mediterranee .wedding-preview-section {
+  margin-top: clamp(4rem, 7vw, 7rem);
+  padding-top: 2rem;
+}
+.collection-mediterranee .wedding-preview-section h4 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+.collection-mediterranee .wedding-preview-schedule {
+  max-width: 800px;
+}
+.collection-mediterranee .wedding-preview-schedule > li {
+  padding: 1.3rem 0;
+}
+.collection-mediterranee .wedding-preview-gallery figure {
+  border-radius: 45% 45% 0 0;
+}
+.collection-mediterranee .wedding-preview-rsvp form {
+  max-width: 560px;
+}
+
+.collection-jardin .wedding-feature-image img {
+  border-radius: 0;
+  outline: 1px solid var(--wedding-accent);
+  outline-offset: -12px;
+}
+.collection-jardin .wedding-preview-facts > div {
+  border-radius: 0;
+  border: 1px solid var(--wedding-accent);
+}
+.collection-jardin .wedding-preview-section {
+  margin-top: clamp(4rem, 7vw, 7rem);
+  padding-top: 2rem;
+}
+.collection-jardin .wedding-preview-section h4 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.collection-jardin .wedding-preview-schedule {
+  max-width: 800px;
+  border-top: 1px solid var(--wedding-accent);
+}
+.collection-jardin .wedding-preview-schedule > li {
+  padding: 1.3rem 0;
+}
+.collection-jardin .wedding-preview-gallery figure {
+  border-radius: 0;
+  border: 1px solid var(--wedding-accent);
+}
+.collection-jardin .wedding-preview-rsvp form {
+  max-width: 560px;
+}
+
+.collection-contemporain .wedding-feature-image img {
+  border-radius: 0;
+}
+.collection-contemporain .wedding-preview-facts > div {
+  border-radius: 0;
+  border-left: 4px solid var(--wedding-accent);
+}
+.collection-contemporain .wedding-preview-section {
+  margin-top: clamp(4rem, 7vw, 7rem);
+  border-top: 2px solid var(--wedding-accent);
+  padding-top: 2rem;
+}
+.collection-contemporain .wedding-preview-section h4 {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+.collection-contemporain .wedding-preview-schedule {
+  max-width: 850px;
+}
+.collection-contemporain .wedding-preview-schedule > li {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding: 1.3rem 0;
+}
+.collection-contemporain .wedding-preview-gallery figure,
+.collection-contemporain .wedding-preview-rsvp input[type="text"],
+.collection-contemporain .wedding-preview-rsvp select,
+.collection-contemporain .wedding-preview-rsvp textarea,
+.collection-contemporain .wedding-preview-rsvp button {
+  border-radius: 0;
+}
+.collection-contemporain .wedding-preview-rsvp form {
+  max-width: 560px;
+}
+@media (max-width: 600px) {
+  .collection-contemporain .wedding-preview-schedule > li {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+}

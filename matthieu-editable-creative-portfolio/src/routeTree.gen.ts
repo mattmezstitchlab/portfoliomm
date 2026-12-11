@@ -13,7 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnexionRouteImport } from './routes/connexion'
 import { Route as MariageRouteImport } from './routes/mariage'
 import { Route as MotDePasseRouteImport } from './routes/mot-de-passe'
+import { Route as PrestatairesRouteImport } from './routes/prestataires'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as CollectionsCollectionRouteImport } from './routes/collections/$collection'
+import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
+import { Route as ModulesOrchestrationRouteImport } from './routes/modules/orchestration'
 import { Route as ProjetsSlugRouteImport } from './routes/projets/$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,9 +40,29 @@ const MotDePasseRoute = MotDePasseRouteImport.update({
   path: '/mot-de-passe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrestatairesRoute = PrestatairesRouteImport.update({
+  id: '/prestataires',
+  path: '/prestataires',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsCollectionRoute = CollectionsCollectionRouteImport.update({
+  id: '/collections/$collection',
+  path: '/collections/$collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesModuleRoute = ModulesModuleRouteImport.update({
+  id: '/modules/$module',
+  path: '/modules/$module',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesOrchestrationRoute = ModulesOrchestrationRouteImport.update({
+  id: '/modules/orchestration',
+  path: '/modules/orchestration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjetsSlugRoute = ProjetsSlugRouteImport.update({
@@ -52,7 +76,11 @@ export interface FileRoutesByFullPath {
   '/connexion': typeof ConnexionRoute
   '/mariage': typeof MariageRoute
   '/mot-de-passe': typeof MotDePasseRoute
+  '/prestataires': typeof PrestatairesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/collections/$collection': typeof CollectionsCollectionRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/modules/orchestration': typeof ModulesOrchestrationRoute
   '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRoutesByTo {
@@ -60,7 +88,11 @@ export interface FileRoutesByTo {
   '/connexion': typeof ConnexionRoute
   '/mariage': typeof MariageRoute
   '/mot-de-passe': typeof MotDePasseRoute
+  '/prestataires': typeof PrestatairesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/collections/$collection': typeof CollectionsCollectionRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/modules/orchestration': typeof ModulesOrchestrationRoute
   '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRoutesById {
@@ -69,7 +101,11 @@ export interface FileRoutesById {
   '/connexion': typeof ConnexionRoute
   '/mariage': typeof MariageRoute
   '/mot-de-passe': typeof MotDePasseRoute
+  '/prestataires': typeof PrestatairesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/collections/$collection': typeof CollectionsCollectionRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/modules/orchestration': typeof ModulesOrchestrationRoute
   '/projets/$slug': typeof ProjetsSlugRoute
 }
 export interface FileRouteTypes {
@@ -79,7 +115,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/mariage'
     | '/mot-de-passe'
+    | '/prestataires'
     | '/sitemap.xml'
+    | '/collections/$collection'
+    | '/modules/$module'
+    | '/modules/orchestration'
     | '/projets/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -87,7 +127,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/mariage'
     | '/mot-de-passe'
+    | '/prestataires'
     | '/sitemap.xml'
+    | '/collections/$collection'
+    | '/modules/$module'
+    | '/modules/orchestration'
     | '/projets/$slug'
   id:
     | '__root__'
@@ -95,7 +139,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/mariage'
     | '/mot-de-passe'
+    | '/prestataires'
     | '/sitemap.xml'
+    | '/collections/$collection'
+    | '/modules/$module'
+    | '/modules/orchestration'
     | '/projets/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -104,7 +152,11 @@ export interface RootRouteChildren {
   ConnexionRoute: typeof ConnexionRoute
   MariageRoute: typeof MariageRoute
   MotDePasseRoute: typeof MotDePasseRoute
+  PrestatairesRoute: typeof PrestatairesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  CollectionsCollectionRoute: typeof CollectionsCollectionRoute
+  ModulesModuleRoute: typeof ModulesModuleRoute
+  ModulesOrchestrationRoute: typeof ModulesOrchestrationRoute
   ProjetsSlugRoute: typeof ProjetsSlugRoute
 }
 
@@ -138,11 +190,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MotDePasseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prestataires': {
+      id: '/prestataires'
+      path: '/prestataires'
+      fullPath: '/prestataires'
+      preLoaderRoute: typeof PrestatairesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$collection': {
+      id: '/collections/$collection'
+      path: '/collections/$collection'
+      fullPath: '/collections/$collection'
+      preLoaderRoute: typeof CollectionsCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/$module': {
+      id: '/modules/$module'
+      path: '/modules/$module'
+      fullPath: '/modules/$module'
+      preLoaderRoute: typeof ModulesModuleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/orchestration': {
+      id: '/modules/orchestration'
+      path: '/modules/orchestration'
+      fullPath: '/modules/orchestration'
+      preLoaderRoute: typeof ModulesOrchestrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projets/$slug': {
@@ -160,7 +240,11 @@ const rootRouteChildren: RootRouteChildren = {
   ConnexionRoute: ConnexionRoute,
   MariageRoute: MariageRoute,
   MotDePasseRoute: MotDePasseRoute,
+  PrestatairesRoute: PrestatairesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  CollectionsCollectionRoute: CollectionsCollectionRoute,
+  ModulesModuleRoute: ModulesModuleRoute,
+  ModulesOrchestrationRoute: ModulesOrchestrationRoute,
   ProjetsSlugRoute: ProjetsSlugRoute,
 }
 export const routeTree = rootRouteImport

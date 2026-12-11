@@ -82,7 +82,7 @@ export function EditorToolbar() {
       />
 
       {help && edit && (
-        <div className="fixed inset-x-0 top-0 z-40 mx-auto flex max-w-3xl items-start gap-3 border border-border bg-background/95 p-3 text-xs text-muted-foreground shadow-sm backdrop-blur">
+        <div className="site-edit-help fixed inset-x-0 top-0 z-40 mx-auto flex max-w-3xl items-start gap-3 border border-border bg-background/95 p-3 text-xs text-muted-foreground shadow-sm backdrop-blur">
           <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
           <p className="flex-1">
             <strong className="font-medium text-foreground">
