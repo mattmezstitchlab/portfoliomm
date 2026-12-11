@@ -11,7 +11,10 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import siteNavigationCss from "../components/site-navigation.css?inline";
+import weddingOfferCss from "../components/wedding/wedding-offer.css?inline";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SiteNavigation } from "@/components/SiteNavigation";
 import { PortfolioEditorProvider } from "../components/editor/editor-context";
 
 function NotFoundComponent() {
@@ -127,6 +130,8 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr">
       <head>
         <HeadContent />
+        <style>{siteNavigationCss}</style>
+        <style>{weddingOfferCss}</style>
       </head>
       <body>
         {children}
@@ -143,7 +148,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PortfolioEditorProvider>
-        <Outlet />
+        <a
+          href="#app-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-background focus:px-4 focus:py-2 focus:shadow-lg"
+        >
+          Aller au contenu principal
+        </a>
+        <SiteNavigation />
+        <div id="app-content" tabIndex={-1}>
+          <Outlet />
+        </div>
       </PortfolioEditorProvider>
     </QueryClientProvider>
   );

@@ -1,12 +1,12 @@
-# Portfolio — Matthieu Laurent Lecointre
+# AIME WEDDING
 
-Portfolio éditable de Matthieu Laurent Lecointre. Le design minimaliste reste
-préservé ; les textes, projets, images, vidéos, liens et aperçus web se modifient
-sur le site, sans modifier le code.
+L’accueil présente les collections et des services de création et d’accompagnement sur mesure. Le menu donne accès aux collections, outils et profils prestataires. Les pages de collection présentent des inspirations et un exemple fictif ; le formulaire prépare une demande par e-mail, à envoyer par le visiteur.
 
-## Utiliser l’éditeur
+## Ancien éditeur de portfolio
 
-1. Ouvrir le portfolio et sélectionner **Modifier**.
+L’éditeur historique reste présent sur les anciennes pages de projet, mais son bouton a été retiré de l’accueil AIME WEDDING. Les instructions suivantes concernent ces pages historiques :
+
+1. Ouvrir une ancienne page de projet et sélectionner **Modifier**.
 2. Cliquer sur les textes pour les corriger. Dans la page d’un projet, éditer le
    client, le rôle, la description, le défi, la démarche, le résultat et les
    contenus médias.
@@ -158,6 +158,18 @@ et soirée — ainsi que des options à ajouter, comme le first look, une tradit
 ou une collation tardive. Les moments peuvent être renommés, réordonnés, retirés
 ou complétés.
 
+Chaque moment de la timeline dispose d’une option « Visible sur le mini-site »
+et d’un espace « Organisation privée ». L’aperçu en mode édition permet aussi
+de les modifier. Les sections infos pratiques et menu comportent un texte public
+et des notes privées. Ces notes et les moments masqués ne sont pas inclus dans
+le HTML destiné aux invités. Les sauvegardes JSON, en revanche, contiennent les
+notes privées : elles ne doivent pas être partagées avec les invités. Le stockage
+local n’est pas chiffré et ne protège pas contre les autres utilisateurs de l’appareil.
+
+L’onglet **Faire-part** permet de personnaliser le texte et de télécharger un
+fichier HTML imprimable au format A5, ou à enregistrer en PDF via le navigateur.
+Il reprend les informations et l’ambiance du mini-site, sans les notes privées.
+
 La timeline et le brouillon du mini-site sont enregistrés dans `localStorage`
 sur l’appareil utilisé : rien n’est envoyé au cloud ni publié dans le portfolio.
 La page permet d’imprimer le déroulé, d’importer/exporter les configurations
@@ -166,7 +178,7 @@ JSON et est exclue de l’indexation des moteurs de recherche.
 ### Mini-site d’invitation et bibliothèque média
 
 Le panneau **Mini-site RSVP** réutilise les prénoms, la date, le lieu et la
-timeline. Il propose un texte d’accueil, trois ambiances, un aperçu bureau/mobile,
+timeline. Il propose un texte d’accueil, trois ambiances, un premier écran dans une tablette éditable sur place,
 une bibliothèque filtrable et la sélection d’une couverture et de huit médias
 maximum pour la galerie. La bibliothèque regroupe **34 images** de
 `MINISITEWEDDING`, `vow` et `WEDDINGCITY`, ainsi que **3 vidéos** de mariage
@@ -176,7 +188,7 @@ fiche conserve son dépôt, son chemin et le commit source. Un média personnali
 peut aussi être ajouté par URL HTTPS directe.
 
 **Télécharger le mini-site** produit une page HTML à héberger. Les photos et
-vidéos référencent les copies servies par le portfolio à l’origine définie par
+vidéos référencent les copies servies par le portfolio (y compris le fond de la tablette) à l’origine définie par
 `VITE_SITE_URL` ; le fichier HTML ne les embarque pas. Si l’invitation est
 hébergée ailleurs, il faudra conserver cet accès ou copier les médias. Sans
 backend, le RSVP prépare un e-mail et ne stocke ni ne centralise les réponses.
@@ -242,3 +254,33 @@ npm run deploy
 
 Garder le nom du Worker `portfoliomattmez` et le binding d’assets défini dans
 `wrangler.jsonc`. Les fichiers de build sont ignorés par Git.
+
+### Choisir une collection mariage
+
+Les cartes ouvrent une page dédiée avec aperçu invité fictif, demande de devis et accès à l’atelier. Dans l’atelier, la collection est présélectionnée mais n’est appliquée qu’après confirmation. Un projet déjà enregistré peut être repris sans changement ; choisir un autre style remplace les réglages visuels tout en conservant les contenus, médias, programme et notes. La sauvegarde reste locale au navigateur.
+
+### Création libre et demande de devis
+
+La quatrième carte présente la collection Minimaliste, personnalisable comme les autres. La présentation sur mesure se trouve en dessous des collections. Le formulaire prépare un e-mail à l’adresse de contact configurée dans les données du site ; il ne transmet ni ne stocke automatiquement la demande. Le visiteur doit ouvrir sa messagerie et envoyer lui-même son message.
+
+### Profils prestataires
+
+Depuis les cartes de l’accueil, quatorze exemples fictifs partagent un modèle adapté à chaque métier. Ces profils et coordonnées sont fictifs et doivent être remplacés avant diffusion ; l’adresse d’exemple n’est pas présentée comme un contact utilisable. Chaque carte ouvre une vue publique d’abord ; le bouton de modification permet d’éditer les textes sur place et de remplacer les images directement depuis l’appareil (JPG, PNG ou WebP, 10 Mo maximum, réduites et converties en JPEG dans le navigateur). Les champs « + » sont des notes de travail simples, avec des indications adaptées au métier ; ce n’est pas encore un outil complet de gestion d’événements.
+
+Chaque métier conserve un brouillon local distinct, sans chiffrement ni synchronisation. L’ancien brouillon traiteur est conservé. Le stockage local étant limité, une erreur est affichée s’il est plein : télécharger une copie du projet pour conserver les dernières modifications. Ne pas y inscrire de données sensibles, notamment des allergies identifiantes. Le JSON contient les notes privées : ne pas le transmettre aux visiteurs. Le HTML public les exclut, incorpore les images ajoutées depuis l’appareil et référence les images d’exemple à leur adresse d’origine ; sa mise en ligne est manuelle. Aucune publication, collecte de demandes ou authentification n’est incluse.
+
+### Services et outils de mariage
+
+Les cartes « outils » présentent des pistes d’accompagnement à configurer au cas par cas : orchestration, expérience invités et module sur mesure. Une simulation locale permet de tester les dépendances ; une prestation complète reste à définir sur mesure. Chaque carte conduit au formulaire avec le sujet prérempli ; aucun e-mail n’est envoyé automatiquement.
+
+### Visuels d’inspiration
+
+Les visuels fournis sont disponibles dans la bibliothèque du mini-site (couverture ou galerie) et, en mode « Modifier », pour chaque image d’un profil prestataire. Les sélections sont enregistrées dans le brouillon local sans remplacer les projets existants. Ce sont des images d’exemple : vérifiez les droits et leur pertinence avant diffusion. Les images de la bibliothèque restent hébergées par ce site et sont référencées par URL dans les exports HTML ; l’export ne les embarque pas.
+
+### Modules des vitrines prestataires
+
+Chaque métier possède une section adaptée (galerie, films, playlist, catalogue ou fiches), avec titre et présentation éditables, ajout, suppression et réorganisation d’éléments. Chaque métier propose aussi deux champs publics spécifiques : par exemple style et livrables pour le photographe, formation et répertoire pour le musicien, ou capacité et équipements pour le lieu. Ne jamais y saisir de données privées. Les images des galeries et catalogues peuvent être choisies dans la bibliothèque, liées par URL HTTPS ou importées depuis l’appareil et décrites par un texte alternatif. Les images importées sont réduites, intégrées au projet et au HTML public ; elles occupent une place limitée dans le navigateur. Si l’enregistrement échoue, exporter le projet ou réduire les images. Les notes restent uniquement dans le JSON privé. Les autres médias restent référencés par URL : l’hébergement et les droits sont à vérifier. Les films acceptent un lien WebVTT de sous-titres français et les films et audios peuvent inclure une transcription rédigée ; vérifier ces contenus, leur langue et leur accessibilité avant diffusion.
+
+Les cinq démonstrations de modules ont chacune une page et un brouillon local exportable/importable. On peut copier explicitement un module vers une vitrine compatible après confirmation ; cette opération remplace le module de la vitrine mais conserve les autres champs et notes. Il n’y a pas de synchronisation continue : actualiser une vitrine déjà ouverte après la copie.
+
+Le déroulé Jour J indépendant accepte des étapes simultanées, des marges et des dépendances au début ou à la fin d’une étape antérieure ; les horaires liés se recalculent. Il reste une simulation locale à vérifier avec les intervenants, sans partage ni synchronisation avec l’atelier mariage. Une copie JSON peut être exportée et importée. Aucune publication ni collecte automatique n’est prévue.

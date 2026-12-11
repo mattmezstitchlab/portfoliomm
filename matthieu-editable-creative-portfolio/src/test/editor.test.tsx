@@ -35,7 +35,9 @@ async function renderAt(path: string) {
 async function renderHome() {
   await renderAt("/");
   await waitFor(() =>
-    expect(screen.getByText("Travaux choisis")).toBeInTheDocument(),
+    expect(
+      screen.getByRole("heading", { name: /Votre histoire,/ }),
+    ).toBeInTheDocument(),
   );
 }
 
@@ -44,108 +46,13 @@ describe("Éditeur du portfolio (mode navigateur)", () => {
     window.localStorage.clear();
   });
 
-  it("affiche l'entrée « Modifier » sans être connecté", async () => {
+  it("ne présente plus l’éditeur du portfolio sur l’accueil public", async () => {
     await renderHome();
-    // Le contenu stocké arrive de façon asynchrone (comme sur le vrai site).
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: /modifier/i }),
-      ).toBeInTheDocument(),
-    );
-  });
-
-  it("permet de passer en édition puis d'enregistrer dans le navigateur", async () => {
-    await renderHome();
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: /modifier/i }),
-      ).toBeInTheDocument(),
-    );
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /modifier/i }));
-    });
-    // La barre d'édition doit apparaître (bouton Enregistrer) et l'aide d'édition aussi.
     expect(
-      screen.getByRole("button", { name: /enregistrer/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/mode édition/i)).toBeInTheDocument();
-
-    const intro = screen.getByDisplayValue(
-      "Je suis Matthieu — directeur artistique",
-    );
-    expect(intro).toBeInTheDocument();
-    await act(async () => {
-      fireEvent.change(intro, {
-        target: { value: "Je suis Matthieu, DA indépendant" },
-      });
-    });
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /enregistrer/i }));
-    });
-
-    await waitFor(() => {
-      const raw = window.localStorage.getItem(LOCAL_KEY);
-      expect(raw).toBeTruthy();
-      expect(JSON.parse(raw as string).intro).toBe(
-        "Je suis Matthieu, DA indépendant",
-      );
-    });
-    // Retour à la lecture seule : le texte enregistré est affiché tel quel.
-    await waitFor(() => {
-      expect(
-        screen.getByText("Je suis Matthieu, DA indépendant"),
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("annule, rétablit et prévisualise le brouillon sans perdre les changements", async () => {
-    await renderHome();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /modifier/i }));
-    });
-
-    const intro = screen.getByDisplayValue(
-      "Je suis Matthieu — directeur artistique",
-    );
-    await act(async () => {
-      fireEvent.change(intro, {
-        target: { value: "Un brouillon à contrôler" },
-      });
-    });
-
-    const undo = screen.getByRole("button", {
-      name: "Annuler la dernière action",
-    });
-    expect(undo).toBeEnabled();
-    await act(async () => fireEvent.click(undo));
-    expect(
-      screen.getByDisplayValue("Je suis Matthieu — directeur artistique"),
-    ).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: "Rétablir la dernière action" }),
-      );
-    });
-    expect(
-      screen.getByDisplayValue("Un brouillon à contrôler"),
-    ).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Aperçu" }));
-    });
-    expect(screen.getByText("Un brouillon à contrôler")).toBeInTheDocument();
-    expect(
-      screen.queryByDisplayValue("Un brouillon à contrôler"),
+      screen.queryByRole("button", { name: /^modifier$/i }),
     ).not.toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Éditer" }));
-    });
     expect(
-      screen.getByDisplayValue("Un brouillon à contrôler"),
+      screen.getByRole("heading", { name: /Des outils pensés/ }),
     ).toBeInTheDocument();
   });
 
@@ -188,44 +95,40 @@ describe("Éditeur du portfolio (mode navigateur)", () => {
     });
   });
 
-  it("ajoute et supprime un projet en édition", async () => {
+  it("affiche les collections et les projets sur mesure sans les anciens exemples", async () => {
     await renderHome();
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: /modifier/i }),
-      ).toBeInTheDocument(),
-    );
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /modifier/i }));
-    });
-    const before = screen.getAllByRole("link", {
-      name: /détail du projet/i,
-    }).length;
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: /ajouter un projet/i }),
-      );
-    });
     expect(
-      screen.getAllByRole("link", { name: /détail du projet/i }),
-    ).toHaveLength(before + 1);
+      screen.getByRole("heading", { name: /AIME WEDDING — collections/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Découvrir la collection Jardin" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Découvrir la collection Minimaliste",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Autres travaux")).not.toBeInTheDocument();
+    expect(screen.queryByText("Lumen")).not.toBeInTheDocument();
   });
 
-  it("relit le contenu sauvegardé dans le navigateur au rechargement", async () => {
+  it("relit l’adresse de contact sauvegardée sans afficher les anciens projets", async () => {
     window.localStorage.setItem(
       LOCAL_KEY,
       JSON.stringify({
-        intro: "Intro depuis le stockage local",
+        email: "bonjour@example.fr",
         works: [{ title: "Seul projet", category: "X", year: "2020" }],
       }),
     );
     await renderHome();
-    await waitFor(() =>
-      expect(
-        screen.getByText("Intro depuis le stockage local"),
-      ).toBeInTheDocument(),
+    fireEvent.click(
+      screen.getByRole("button", { name: /Parler de mon projet/ }),
     );
-    expect(screen.getByText("Seul projet")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Seul projet")).not.toBeInTheDocument();
+    expect(
+      JSON.parse(window.localStorage.getItem(LOCAL_KEY) || "{}").works[0].title,
+    ).toBe("Seul projet");
   });
 
   it("ajoute un aperçu web dans un cadre mobile et enregistre son cadrage", async () => {

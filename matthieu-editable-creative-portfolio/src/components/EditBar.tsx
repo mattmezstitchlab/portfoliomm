@@ -43,10 +43,11 @@ export function EditBar() {
         <button
           type="button"
           onClick={startEditing}
+          aria-label="Modifier"
           className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           <Pencil className="h-3 w-3" />
-          Modifier
+          <span className="site-edit-label">Modifier</span>
         </button>
       ) : (
         <span className="text-muted-foreground">Lecture seule</span>

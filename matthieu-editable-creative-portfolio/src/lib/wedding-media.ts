@@ -1,3 +1,5 @@
+import { inspirationImages } from "./inspiration-media";
+
 export type WeddingMediaKind = "image" | "video";
 
 export type WeddingMediaAsset = {
@@ -108,6 +110,13 @@ const attirePoster = "/wedding-media/minisite-couple-paris.jpg";
 
 /** Sélection de médias issus de dépôts publics, copiés localement et épinglés à leur commit source. */
 export const WEDDING_MEDIA_LIBRARY: WeddingMediaAsset[] = [
+  ...inspirationImages.map((item): WeddingMediaAsset => ({
+    ...item,
+    kind: "image",
+    sourceRepo: "Visuels fournis · inspiration",
+    sourcePath: item.url,
+    sourceUrl: item.url,
+  })),
   image(
     "minisite-hero-wedding",
     "Le grand jour",
